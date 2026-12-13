@@ -1,25 +1,20 @@
 # Unreleased
 
 - The Multiplayer screen now works. Choose Join Multiplayer or Host Multiplayer (`ctrl tab` switches between them), browse the list of games with the arrow keys, hear each game's players, difficulty, expansion, level range, password, hardcore, PvP, loot and ping, and press `enter` on a game to join it. The filters, your Steam friends list, the host settings and the character list are all there too.
-  - Joining and hosting have not been tried yet; browsing, the filters, the host settings and switching tabs have.
 - The Multiplayer screen's tabs now work like the tabs in the game's windows: Join Multiplayer and Host Multiplayer sit on one row, and arrowing onto a tab opens it. Internet or LAN is now one choice called network, changed with `left` and `right`, at the top of each tab.
 - After the server list refreshes, or after a message box on the Multiplayer screen closes, you are back on the control you were on instead of the first tab.
 - Fix: the password box that appears when you join a password-protected game is now read. Press `down` from the message to reach the password, `enter` to start typing, `enter` to stop, then choose Ok. `escape` cancels.
-  - Joining with the right password has not been tried yet.
 - Fix: the message the game shows when it refuses to let you join a game (for example "This game is using an incompatible game mode") is now read, with its Ok button.
 - Chat in multiplayer: chat messages from other players are read as they arrive, with "whisper" or "party" in front when they are not for everyone. `ctrl up` and `ctrl down` go back through the chat messages.
 - New: `ctrl enter` opens the chat box. Type your message (each letter is read, `backspace` reads back what is left), `enter` sends it, `escape` closes the box. `up` and `down` read the chat messages while you type.
 - New key `ctrl k` in multiplayer: the other players in the game, with their level, class and whether they are in your party. `space` says where they are, `enter` lists what you can do: invite to party, remove from party, inspect, trade, whisper and ban, whichever the game allows for that player. `ctrl k` used to open the game's own group window, which the mod did not read.
-  - Only whisper has been tried, and only alone. Inviting, removing, inspecting, trading and banning need another player and have not been tried. The inspect window is not read yet.
+  - The inspect window is not read yet.
 - The trade window is now read. Tab moves between the other player's offer, your offer, your bags and the Accept and Cancel buttons. `enter` on an item in your bags offers it, `enter` on an item in your offer takes it back, and `enter` on your offer's first line lets you type how many iron bits to offer (`backspace` offers none). Everything the other player does is read as it happens: what they add or take away, their iron bits, and when they accept. `escape` cancels the trade.
-  - Not tried in the game yet.
 - Fix: leaving the game with Exit to Main Menu no longer says "this screen is not supported" on the way out. If leaving takes a while, you hear "leaving the game".
 - Fix: joining a multiplayer game is no longer "this screen is not supported" while the game connects; the connecting message and a password prompt that comes after it are read.
-  - Not tried in the game yet: joining needs someone else's game.
 - Fix: when you join a game that needs a password, "A password is required to join this game" is read as soon as the prompt appears. Before, you heard nothing until you pressed an arrow key.
 - Fix: joining a multiplayer game no longer reads the Multiplayer screen and the control you were on just before "loading".
 - Fix: "That shrine is being used by another player" is now read, and so are the game's other messages of that kind: an NPC busy talking with another player, a chest or altar someone else is using, a shrine the host has already restored or that is locked, the experience you get back from your gravestone, messages from the server, and being removed from a party.
-  - Not tried in the game yet; most of these need another player.
 
 # 0.7.0 (2026-11-19)
 
