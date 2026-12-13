@@ -75,7 +75,17 @@ constexpr size_t kDialog_Text = 0x00, kDialog_Party = 0x60, kDialog_Type = 0x64;
 }  // namespace off
 
 // Code bytes at sites the layout depends on (from the unpacked image, 2026-08-22).
-struct Signature { uintptr_t rva; const char* what; const char* bytes; };
+constexpr size_t kSignatureMax = 16;   // the check buffer; a longer signature overflowed it once (2026-08-22)
+// The length comes from the literal itself (embedded \x00 bytes count; the terminator does not), so it cannot drift
+// from the bytes, and one longer than kSignatureMax fails to compile. Keep each entry on one line in this
+// {0x..., "what", "\x.."} shape: tools/exe_reloc.py rewrites and re-checks them by that pattern.
+struct Signature {
+  uintptr_t rva; const char* what; const char* bytes; size_t len;
+  template <size_t N>
+  consteval Signature(uintptr_t r, const char* w, const char (&b)[N]) : rva(r), what(w), bytes(b), len(N - 1) {
+    static_assert(N >= 2 && N - 1 <= kSignatureMax, "a signature is 1..kSignatureMax bytes");
+  }
+};
 const Signature kSignatures[] = {
   {0xc362c, "node->DisplayWidget thunk", "\x48\x83\xe9\x08\xe9"},
   {0xa30a0, "tree HandleMouseEvent", "\x48\x89\x5c\x24\x08\x48\x89\x74\x24\x10\x57\x48\x83\xec\x20\x80"},
@@ -100,9 +110,6 @@ const Signature kSignatures[] = {
   {0x261160, "trade quick add", "\x48\x89\x5c\x24\x10\x48\x89\x74\x24\x18\x48\x89\x4c\x24\x08\x57"},
   {0x2604a0, "trade window listener", "\x48\x83\xec\x28\x85\xd2\x0f\x85\x91\x00\x00\x00\x48\x8d\x81\xb0"},   // test edx,edx; lea rax,[rcx+0x3b0] (Accept)
 };
-const size_t kSignatureLens[] = {5, 16, 12, 12, 12, 12, 12, 12, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16};   // each <= kSignatureMax
-static_assert(std::size(kSignatureLens) == std::size(kSignatures), "one length per signature");
-constexpr size_t kSignatureMax = 16;
 
 uintptr_t g_base = 0;
 size_t g_image_size = 0;
@@ -220,7 +227,7 @@ bool check_layout() {
   for (size_t i = 0; i < std::size(kSignatures); ++i) {
     const Signature& s = kSignatures[i];
     uint8_t buf[kSignatureMax] = {};
-    size_t n = kSignatureLens[i] <= kSignatureMax ? kSignatureLens[i] : kSignatureMax;   // a longer signature overflowed this buffer once (2026-08-22)
+    const size_t n = s.len;   // <= kSignatureMax, enforced at compile time
     bool match = s.rva + n <= g_image_size && read_mem((void*)(g_base + s.rva), buf, n) && memcmp(buf, s.bytes, n) == 0;
     if (!match) { ok = false; log::writef("exe_ui: signature MISMATCH at exe+{:#x} ({})", s.rva, s.what); }
   }

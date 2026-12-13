@@ -1547,3 +1547,10 @@ behind). Older entries here that say CLAUDE.md mean that file.
   both expansions + Crucible). Joining, hosting, chat, trade and the players overlay not re-tried.
 - uv was missing from this machine: installed with `pip install --user uv` (`%APPDATA%\Python\Python312\Scripts`, added
   to the user PATH).
+
+## 2026-12-13 -- Multiplayer landed on main; signature lengths live in the table
+- ChipsAhoiMcCoy's Multiplayer branch (d58cd69) fast-forwarded onto main: it was 11 ahead, 0 behind. Builds; gdcore_tests 161/161.
+- `exe_ui` signatures: the separate `kSignatureLens` array (it had drifted to 16 lengths for 18 signatures before the branch
+  fixed it) is gone. `Signature`'s consteval constructor takes the length from the byte literal and static_asserts
+  1..kSignatureMax, so a too-long signature fails the build (checked by adding one). Every signature is now compared at its
+  full literal length; all 22 match the 1.3.1.2 dump (`build/GrimDawn.unpacked.bin`). `exe_reloc.py`'s line pattern is unchanged.
