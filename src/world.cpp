@@ -237,6 +237,13 @@ struct Api {
   void (*SetCombatEnemy)(void*, unsigned) = nullptr;
   void (*SetCombatAlly)(void*, unsigned) = nullptr;
   void (*SetMouseRepeatData)(void*, unsigned, const void*) = nullptr;   // controller +0x43c id, +0x440 WorldVec3
+  // The movement key (docs/re_movement_skills.md): Skill +0xc4 move type; the exact destination (WorldVec3 by value:
+  // hidden return pointer 2nd); the cooldown left; a hot slot option built in our memory (as gameapi's assign does).
+  int (*Skill_GetMoveType)(const void*) = nullptr;
+  void* (*Character_GetMoveToPoint)(const void*, void*, unsigned, unsigned, const void*) = nullptr;   // (targetId, skillId, WorldVec3 const&)
+  int (*Skill_GetCooldownRemaining)(const void*) = nullptr;
+  void* (*HotSlotOptionSkill_ctor)(void*, unsigned) = nullptr;
+  void (*HotSlotOption_SetPlayer)(void*, void*) = nullptr;
   void (*ControllerAI_MoveTo)(void*, const void*, unsigned, unsigned, int, float) = nullptr;   // (point, targetId, skillId, AnimationSet_Type, speed)
   float (*GetRunSpeed)(void*, bool) = nullptr;
   unsigned (*GetCombatEnemy)(const void*) = nullptr;
@@ -374,6 +381,11 @@ void load_api() {
   LOAD(SetCombatEnemy, ControllerPlayer_SetCombatEnemy);
   LOAD(SetCombatAlly, ControllerPlayer_SetCombatAlly);
   LOAD(SetMouseRepeatData, ControllerPlayer_SetMouseRepeatData);
+  LOAD(Skill_GetMoveType, Skill_GetMoveType);
+  LOAD(Character_GetMoveToPoint, Character_GetMoveToPoint);
+  LOAD(Skill_GetCooldownRemaining, Skill_GetCooldownRemaining);
+  LOAD(HotSlotOptionSkill_ctor, HotSlotOptionSkill_ctor);
+  LOAD(HotSlotOption_SetPlayer, HotSlotOption_SetPlayer);
   LOAD(ControllerAI_MoveTo, ControllerAI_MoveTo);
   LOAD(GetRunSpeed, Character_GetRunSpeed);
   LOAD(GetCombatEnemy, ControllerPlayer_GetCombatEnemy);
@@ -2245,6 +2257,100 @@ std::string free_cursor_dump() {
   s += ok ? std::format(" screen={:.0f},{:.0f}\n", x, y) : " (projection failed)\n";
   return s;
 }
+// ---- the movement key (Alt+W/A/S/D, src/dash.cpp) ----
+// A movement skill fired in a direction without a hot slot or a cursor. The request is the game's own: a
+// HotSlotOptionSkill built in our memory and activated exactly as PlayerHotSlotCtrl::ActivateHotSlot does
+// (Activate(false, false, &c, &d, false), Game.dll 0x3ecd00), with the two controller fields the request reads --
+// the mouse repeat data and the combat enemy -- written first, as direct aim writes them. We call the ORIGINAL
+// Activate: our own hook would overwrite both fields from the review lock, and a locked enemy would take a
+// point-aimed rune to itself (a target type 4 request reads the combat enemy, re_movement_skills.md s.2).
+namespace {
+bool guarded_move_type(const void* skill, int* out) {
+  __try { *out = g_api.Skill_GetMoveType(skill); return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+}
+bool guarded_target_type(const void* skill, int* out) {
+  __try { *out = g_api.SkillActivated_GetTargetType(skill); return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+}
+bool guarded_cooldown(const void* skill, int* out) {
+  __try { *out = g_api.Skill_GetCooldownRemaining(skill); return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+}
+bool guarded_move_to_point(const void* player, void* ret, unsigned skill_id, const void* wv) {
+  __try { g_api.Character_GetMoveToPoint(player, ret, 0, skill_id, wv); return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+}
+bool guarded_activate(void* opt, void* player, void* ctrl, unsigned skill_id, unsigned target_id, const void* wv, bool* accepted) {
+  __try {
+    g_api.HotSlotOptionSkill_ctor(opt, skill_id);
+    g_api.HotSlotOption_SetPlayer(opt, player);
+    g_api.SetMouseRepeatData(ctrl, target_id, wv);
+    g_api.SetCombatEnemy(ctrl, target_id);
+    if (g_api.SetCombatAlly) g_api.SetCombatAlly(ctrl, 0);
+    bool c = false, d = false;
+    HotSlotActivate_hook_orig(opt, false, false, &c, &d, false);
+    *accepted = d;
+    return true;
+  } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+}
+void* skill_object(unsigned skill_id) {
+  void* s = skill_id ? gameapi::object_by_id(skill_id) : nullptr;
+  if (!s || !g_api.SkillActivated_StaticClassInfo || !is_kind_of(rtti_of(s), g_api.SkillActivated_StaticClassInfo())) return nullptr;
+  return s;
+}
+}  // namespace
+bool move_skill(unsigned skill_id, MoveSkill& out) {
+  load_api();
+  void* s = skill_object(skill_id);
+  if (!s) return false;
+  out = MoveSkill{};
+  if (g_api.Skill_GetMoveType) guarded_move_type(s, &out.move_type);
+  if (g_api.SkillActivated_GetTargetType) guarded_target_type(s, &out.target_type);
+  if (g_api.Skill_GetCooldownRemaining) guarded_cooldown(s, &out.cooldown);
+  out.cls = class_name(s);
+  // Exact class names, never substrings: Blink derives from Charge and both want an enemy id (s.1).
+  out.needs_enemy = out.cls == "Skill_AttackWeaponCharge" || out.cls == "Skill_AttackWeaponBlink";
+  return true;
+}
+void screen_dir(int right, int up, float& dx, float& dz) {
+  float fx, fz, rx, rz;
+  screen_axes(fx, fz, rx, rz);
+  dx = right * rx + up * fx; dz = right * rz + up * fz;
+  float len = std::sqrt(dx * dx + dz * dz);
+  if (len > 1e-6f) { dx /= len; dz /= len; }
+}
+bool move_skill_landing(unsigned skill_id, const Vec3& aim, Vec3& landing) {
+  load_api();
+  void* p = player();
+  if (!p || !g_api.Character_GetMoveToPoint || !skill_object(skill_id)) return false;
+  Buf wv{}, ret{};
+  Vec3 floored{aim.x, floor_y_at(aim.x, aim.z, aim.y), aim.z};
+  if (!world_vec3_at(floored, wv.b)) return false;
+  if (!guarded_move_to_point(p, ret.b, skill_id, wv.b)) { log::writef("dash: GetMoveToPoint faulted for skill {}", skill_id); return false; }
+  return world_point(ret.b, landing);   // false = a region-less point: the request itself would refuse it
+}
+bool fire_skill(unsigned skill_id, unsigned target_id, const Vec3& aim, bool* accepted) {
+  load_api();
+  void* p = player();
+  if (accepted) *accepted = false;
+  if (!p || !g_controller || !HotSlotActivate_hook_orig || !g_api.HotSlotOptionSkill_ctor || !g_api.HotSlotOption_SetPlayer || !g_api.SetMouseRepeatData ||
+      !g_api.SetCombatEnemy || !skill_object(skill_id))
+    return false;
+  Buf wv{};
+  if (target_id) {
+    void* e = find_entity(target_id);
+    if (!e || !entity_world_vec(e, wv)) return false;
+  } else {
+    Vec3 floored{aim.x, floor_y_at(aim.x, aim.z, aim.y), aim.z};
+    if (!world_vec3_at(floored, wv.b)) return false;
+  }
+  void* opt = calloc(1, 128);   // the size gameapi's slot assignment uses for the same ctor
+  if (!opt) return false;
+  bool ok = false, acc = false;
+  ok = guarded_activate(opt, p, g_controller, skill_id, target_id, wv.b, &acc);
+  free(opt);
+  if (accepted) *accepted = acc;
+  log::writef("dash: skill {} target {} at {} ok={} accepted={}", skill_id, target_id, wv_text(wv.b), ok, acc);
+  return ok;
+}
+
 void tick() {
   if (g_free_cursor) {
     if (!in_world()) { unlock_target(); return; }

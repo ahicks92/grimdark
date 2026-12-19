@@ -192,3 +192,12 @@ sites in Game.dll finds none on any movement path.
   (`world::lock_point`) so a rune fires at the opening the cursor is parked on. `GetMoveToPoint` then tells exactly where
   it lands, so the announcement can be honest ("teleport 9 units north" vs "would not move you").
 - `world::skill_aim` must learn targetType 4 first, or the hotbar keeps calling these skills passive.
+
+## 9. Built 2026-12-19: the movement key (Alt+W/A/S/D, `src/dash.cpp`; not yet run in the game)
+
+s.8's aim became a direction: a point skill is aimed 20 u out along the pressed screen direction (behind, for move
+type 5), previewed with `GetMoveToPoint` (s.6 item 2) and fired through the original `HotSlotOptionSkill::Activate` on
+an option built in our memory, with the mouse repeat data and the combat enemy written by us (0 for a point, so a
+locked enemy cannot take the request, s.2 step 3). The charge classes get an enemy chosen in the pressed quarter, with
+`NavManager::FindPath` standing in for `Player::CanMoveTo` (s.6 item 3 is still uncalled). Details: docs/controls.md.
+`world::skill_aim` learned target type 4 on 2026-10-02.

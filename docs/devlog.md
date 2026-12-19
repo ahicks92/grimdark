@@ -1554,3 +1554,27 @@ behind). Older entries here that say CLAUDE.md mean that file.
   fixed it) is gone. `Signature`'s consteval constructor takes the length from the byte literal and static_asserts
   1..kSignatureMax, so a too-long signature fails the build (checked by adding one). Every signature is now compared at its
   full literal length; all 22 match the 1.3.1.2 dump (`build/GrimDawn.unpacked.bin`). `exe_reloc.py`'s line pattern is unchanged.
+
+## 2026-12-19 -- the movement key: Alt+W/A/S/D fire the medal rune in a direction (built, NOT run in the game)
+- Survey first (database + text, offline): the Forgotten Gods "movement augments" are 54 `ItemEnchantment` runes
+  (`records/items/enchants/runes/`), medal-only, one skill each, six classes -- teleport, leap, rush (path charge),
+  disengage (point-aimed, runtime target type 4) and strike (`Skill_AttackWeaponBlink`) / charge
+  (`Skill_AttackWeaponCharge`), which need an enemy. Six starters at level 1 from the three cult vendors' Friendly
+  tables (`merchants/factiontables/{bysmiel,dreeg,solael}_friendly_01.dbr`, two each); 48 crafted from blueprints
+  (`loottables/blueprints/tdyn_blueprints_mobilityrunes_{c,d}201.dbr`), level 33 / 50 / 90. `tools/arz.py` prints 50
+  records unless `--max N` is given: the first count of this survey was short because of it.
+- Built `src/dash.cpp` + `src/core/dash.{h,cpp}` (doctest `tests/dash_tests.cpp`), `world::move_skill`,
+  `move_skill_landing`, `fire_skill`, `screen_dir`; `/dash` dev route. Mechanism and thresholds: docs/controls.md, the
+  Alt+W A S D row. `passes_key` and the game-key filter gained the event's Alt flag (ButtonEvent +18).
+- Decisions (user, 2026-12-19): no hold and no distance input -- a tap goes as far as the game allows and the preview
+  (`Character::GetMoveToPoint`) decides what is said; eight directions; a disengage goes the way pressed (we aim
+  behind); the charge classes take the pack in the pressed quarter, not the nearest enemy. Mine: Vire's Might as the
+  fallback when no rune is worn; the strike does NOT move the review lock (it only speaks the name).
+- To verify live, in this order: `/dash` names the skill; `/dash?dir=w` landing vs `GetMoveToPoint`'s clamp (is the
+  reach `waveDistance`?); `&fire=1` with nothing locked, then with an enemy locked (the combat enemy must not hijack a
+  point rune); a disengage rune lands the way pressed (the log line "would land BEHIND" says the inversion is wrong);
+  a wall at 3 u gives "moved 3", against it "blocked" and no cooldown; a charge rune into three dummies. Real keys:
+  Alt+W on a keyboard (synthetic `/key` takes the same path since 2026-10-05), and that Alt+letter does not beep.
+  Vire's Might on the dev character covers everything but the rune lookup, the disengage and the charge classes.
+- Unknowns: whether `SkillManager::GetItemSkillList` lists the rune of a medal lying in the bag (the lookup prefers an
+  enabled skill); whether a medal takes an ordinary accessory augment beside a rune.

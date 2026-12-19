@@ -26,6 +26,10 @@ ENTRIES = [
     ("HotSlotOptionSkill_Activate", "Game", r"GAME::HotSlotOptionSkill::Activate\("),
     ("ControllerPlayer_SetMouseRepeatData", "Game", r"GAME::ControllerPlayer::SetMouseRepeatData\("),
     ("ControllerPlayer_SetCombatAlly", "Game", r"GAME::ControllerPlayer::SetCombatAlly\("),
+    # the movement key (src/dash.cpp, docs/re_movement_skills.md): the skill's move type, its exact destination, its cooldown
+    ("Skill_GetMoveType", "Game", r"GAME::Skill::GetMoveType\(void\)"),
+    ("Character_GetMoveToPoint", "Game", r"GAME::Character::GetMoveToPoint\("),
+    ("Skill_GetCooldownRemaining", "Game", r"GAME::Skill::GetCooldownRemaining\(void\)"),
     ("ControllerAI_MoveTo", "Game", r"GAME::ControllerAI::MoveTo\(class GAME::WorldVec3"),
     ("Character_GetRunSpeed", "Game", r"GAME::Character::GetRunSpeed\("),
     ("ControllerPlayer_SetControllerDirection", "Game", r"GAME::ControllerPlayer::SetControllerDirection\("),

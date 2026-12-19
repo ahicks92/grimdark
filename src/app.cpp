@@ -53,6 +53,7 @@
 #include "speech.h"
 #include "update_check.h"
 #include "world.h"
+#include "dash.h"
 
 namespace gd::app {
 using namespace gd::core;
@@ -200,6 +201,16 @@ static void register_actions() {
     gd::core::CursorKey dir = c.dir;
     m.register_action(c.id, c.label, InputCategory::InGame, [dir] { world::free_cursor_step(dir); }).bind(c.key, false, true, false).repeating();
   }
+  // The movement key (src/dash.cpp, docs/controls.md): Alt+W/A/S/D fire the medal rune (or the class's own movement
+  // skill) in that screen direction; two keys inside 50 ms are a diagonal. The in-game key filter keeps the presses
+  // from the game.
+  struct DashStep { const char* id; const char* label; int key; gd::core::DashKey dir; };
+  const DashStep dashes[] = {{"dash.up", "Movement skill up", 0x11, gd::core::DashKey::Up}, {"dash.down", "Movement skill down", 0x1f, gd::core::DashKey::Down},
+                             {"dash.left", "Movement skill left", 0x1e, gd::core::DashKey::Left}, {"dash.right", "Movement skill right", 0x20, gd::core::DashKey::Right}};
+  for (const DashStep& c : dashes) {
+    gd::core::DashKey dir = c.dir;
+    m.register_action(c.id, c.label, InputCategory::InGame, [dir] { dash::key(dir); }).bind(c.key, false, false, true);
+  }
   m.register_action("cursor.mode", "Cursor mode grid or polar", InputCategory::InGame, [] { speech::speak(world::toggle_cursor_mode(), true); }).bind(0x2c);
   // Backslash: the sonar sweep on / off (the game's Toggle Party Display is lifted to Ctrl+Backslash).
   m.register_action("sonar.toggle", "Sonar on or off", InputCategory::InGame, [] {
@@ -309,9 +320,9 @@ void init() {
   Screen::set_host([](std::string_view s) { speech::speak(s, false); }, [](Screen* s) { if (g_nav) g_nav->screen_closed(s); });
   g_screens.set_navigator([](Screen* s) { if (g_nav) g_nav->attach(s); }, [] { if (g_nav) g_nav->ensure_focus(); });
   register_actions();
-  hooks::set_game_key_filter([](int code, bool released, bool shift, bool ctrl) {
+  hooks::set_game_key_filter([](int code, bool released, bool shift, bool ctrl, bool alt) {
     Screen* s = g_screens.current();
-    return s && s->passes_key(code, released, shift, ctrl);
+    return s && s->passes_key(code, released, shift, ctrl, alt);
   });
   g_screens.register_screen(screens::make_unsupported());
   g_screens.register_screen(screens::make_main_menu());

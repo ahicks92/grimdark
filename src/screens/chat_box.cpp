@@ -37,7 +37,7 @@ class ChatScreen : public Screen {
   bool exclusive() const override { return true; }
   bool captures_raw_input() const override { return true; }   // no navigation, no type-ahead: the keys are the box's
   bool owns_keyboard() const override { return true; }
-  bool passes_key(int code, bool, bool, bool) const override { return code != kUp && code != kDown; }
+  bool passes_key(int code, bool, bool, bool, bool) const override { return code != kUp && code != kDown; }
   bool allows_typeahead() const override { return false; }
   std::vector<InputCategory> input_categories() const override { return {}; }
   void on_focus() override {

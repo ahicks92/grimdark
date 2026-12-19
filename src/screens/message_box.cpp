@@ -35,7 +35,7 @@ class MessageBoxScreen : public Screen {
   bool exclusive() const override { return true; }
   bool captures_raw_input() const override { return edit_.active(); }
   bool allows_typeahead() const override { return !edit_.active(); }
-  bool passes_key(int code, bool, bool, bool) const override { return edit_.passes_key(code); }
+  bool passes_key(int code, bool, bool, bool, bool) const override { return edit_.passes_key(code); }
   void on_push() override { edit_.stop(); shown_.reset(); settle_ = 0; }
   void on_unfocus() override { edit_.stop(); }
   void on_update() override {

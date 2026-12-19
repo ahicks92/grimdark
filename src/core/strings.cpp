@@ -109,6 +109,10 @@ MessageBuilder& push_cursor_mode(MessageBuilder& m, bool polar) {
   m.fragment(kCursorMode).fragment(polar ? kCursorPolar : kCursorGrid);
   return m;
 }
+MessageBuilder& push_moved_short(MessageBuilder& m, float distance) {
+  m.fragment(kMovedShort).fragment(std::format("{:.0f}", distance));
+  return m;
+}
 MessageBuilder& push_speech(MessageBuilder& m, std::string_view speaker, std::string_view speech) {
   if (!speaker.empty()) m.fragment(std::string(speaker) + ":");
   m.fragment(speech);

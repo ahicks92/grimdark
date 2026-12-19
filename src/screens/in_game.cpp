@@ -8,6 +8,7 @@
 #include "casts.h"
 #include "projectiles.h"
 #include "combat.h"
+#include "dash.h"
 #include "cues.h"
 #include "hazard.h"
 #include "rooms.h"
@@ -154,12 +155,15 @@ class InGameScreen : public Screen {
   // lifted to Ctrl + its default key by app.cpp's "game.*" actions (which inject the plain key), and the
   // rest of the keyboard is ours. See docs/controls.md for the game's defaults.
   bool owns_keyboard() const override { return true; }
-  bool passes_key(int code, bool released, bool shift, bool ctrl) const override {
+  bool passes_key(int code, bool released, bool shift, bool ctrl, bool alt) const override {
     // Shift+W/A/S/D move the free cursor (cursor.*), not the character: the press is ours. The RELEASE always
     // passes: a W held before Shift went down is the game's own move, and swallowing its release would leave the
     // exe's held byte set (the character runs on) -- a spurious up for a key the game never saw down is harmless.
     // (World-only: a text field passes Shift+letters, which are capitals.)
     if ((code == 0x11 || code == 0x1e || code == 0x1f || code == 0x20) && !released && shift) return false;
+    // Alt+W/A/S/D fire the movement skill in that direction (dash.*): the press is ours, the release passes, for the
+    // same reason. Alt itself still reaches the game (its held Show Items key).
+    if ((code == 0x11 || code == 0x1e || code == 0x1f || code == 0x20) && !released && alt) return false;
     // Ctrl+<digit> is the mod's quickbar-read chord (read.slot1..10), never the game's -- the game binds
     // single buttons only, so it never wants a modified digit. The passthrough is by code alone, so without
     // this a real Ctrl+1 would ALSO activate the game's slot 1 you only meant to read.
@@ -197,6 +201,7 @@ class InGameScreen : public Screen {
     rooms::tick();
     quickbar_tick();
     weapon_swap_tick();
+    dash::tick();   // the movement key's diagonal window
     gameapi::keep_bag_overflow();
     pets_tick();
     world::reping_tick();   // re-sound the review ping when the target's route (straight/path/unreachable) changes
@@ -219,7 +224,7 @@ class InGameScreen : public Screen {
     world::mouse_key(2, right);
   }
   void on_unfocus() override { walltones::silence(); hazard::silence(); world::mouse_key(1, false); world::mouse_key(2, false); }
-  void on_pop() override { walltones::silence(); hazard::silence(); world::mouse_key(1, false); world::mouse_key(2, false); rooms::reset(); sonar::reset(); quickbar_reset(); pets_reset(); }
+  void on_pop() override { walltones::silence(); hazard::silence(); world::mouse_key(1, false); world::mouse_key(2, false); rooms::reset(); sonar::reset(); quickbar_reset(); pets_reset(); dash::reset(); }
 
  private:
   bool suppress_left_ = false;   // a left-mouse key held over from the screen that just closed

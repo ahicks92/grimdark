@@ -262,6 +262,23 @@ you probably have to get closer, or the object is behind something.  We can't re
 | Ctrl+' | Follow the reviewed thing instead of a map marker ("following Training Dummy"). It is tracked as it moves, so in a boss fight `'` always gets you back onto the boss, wherever the review keys have been since. Picking a map marker or P replaces it |
 | P | Find the nearest unexplored area you can walk to, within about 200 units, and follow it like a map marker: `'` pings it again, L walks there. Says "explored" once you have seen it, then press P for the next. "Nothing unexplored within about 200" when you have seen everything nearby (the fog left near explored ground is usually over cliffs and water); go further, or use the map. For getting unstuck when you don't know where to go next |
 
+### Movement skills: runes on your medal
+
+Forgotten Gods adds movement skills that come from a rune, an augment you attach to your medal: teleports, leaps,
+rushes, leaps backward, and strikes or charges at an enemy. You wear one medal, so you have one at a time. The first six
+are sold by the Witch God cult quartermasters once you are Friendly with their cult; the rest are crafted at a
+blacksmith from blueprints. Attach a rune like any augment: activate it in your bags and pick the medal.
+
+You do not need to put the rune on the hotbar or aim it. If you have no rune, the same keys use your class's own
+movement skill of this kind when it has one (the Oathkeeper's Vire's Might).
+
+| Key | Description |
+|---|---|
+| Alt+W A S D | Use your movement skill in that direction, as far as it will go: the same directions your character walks. Press two keys together for a diagonal. A rune that leaps backward also goes the way you press. Nothing is spoken when it works. "Moved 4" means something cut it short, "blocked" means it would not have moved you, so it was not used and costs nothing, "not ready" means it is still cooling down, "no movement skill" means you have none |
+| Alt+W A S D with a strike or charge rune | These need an enemy, so the key goes for the enemies in that direction, into the middle of a pack rather than its nearest member, and says the name of the one it picked. "No enemy that way" or "no path" when there is nothing to hit |
+
+To land on one particular enemy, put the rune on the hotbar and use it with that enemy reviewed, as with any skill.
+
 ### Advanced targeting: moving the cursor yourself
 
 These are **NOT** a spoken review cursor. Most players never need this. Normally the cursor sits on whatever you last

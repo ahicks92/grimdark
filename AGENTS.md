@@ -174,7 +174,7 @@ developer's screen reader. Client: `uv run tools/gd.py <cmd>` (add `--with pillo
 - Not modelled: key rebinding, the Network screen and the in-world multiplayer windows (party, inspect; the Multiplayer
   screen itself is `screens/multiplayer.cpp`, chat is `src/chat.cpp` + `screens/chat_box.cpp`, the portrait menu's actions
   are the Ctrl+K players overlay `screens/players.cpp`, the trade window `screens/trade.cpp`), the Illusionist (transmute), the inventor's Convert /
-  Reroll tabs, attribute reclaim, aiming at open ground for point-target skills (runtime target type 4), the Ascendant Altar and
+  Reroll tabs, attribute reclaim, a spoken ground aim other than the free cursor and the Alt+WASD movement key (`src/dash.cpp`) for point-target skills (runtime target type 4), the Ascendant Altar and
   Item Ascension windows, the potions window, the stash and vendor search boxes, stash tab customization, most of the character
   stat tabs (speeds, damage by type, retaliation, kill counts). A control found in a survey and not built goes on this list.
 - Open threads: sonar tuning by ear (the stagger rework is kept, the crowd compression was rejected by testers), the

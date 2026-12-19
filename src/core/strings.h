@@ -88,6 +88,15 @@ gd::core::MessageBuilder& push_distance_bearing(gd::core::MessageBuilder& m, flo
 // "no enemies nearby"
 gd::core::MessageBuilder& push_nothing_nearby(gd::core::MessageBuilder& m, std::string_view group_plural);
 gd::core::MessageBuilder& push_cursor_mode(gd::core::MessageBuilder& m, bool polar);   // "cursor mode polar" / "cursor mode default"
+// The movement key (Alt+W/A/S/D, src/dash.cpp): the medal rune (or the class's own movement skill) fired in a direction.
+inline constexpr std::string_view kNoMovementSkill = "no movement skill";
+inline constexpr std::string_view kMoveBlocked = "blocked";             // the skill would not move you that way: not fired
+inline constexpr std::string_view kMoveNotReady = "not ready";          // on cooldown
+inline constexpr std::string_view kNoEnemyThatWay = "no enemy that way";   // a strike / charge skill with nothing in that direction
+inline constexpr std::string_view kNoPathToEnemy = "no path";           // enemies that way, none reachable
+inline constexpr std::string_view kMovedShort = "moved";
+// "moved 4" -- the skill fired but a wall cut it well short.
+gd::core::MessageBuilder& push_moved_short(gd::core::MessageBuilder& m, float distance);
 // "<speaker>: <speech>" -- a conversation node (speaker may be empty).
 gd::core::MessageBuilder& push_speech(gd::core::MessageBuilder& m, std::string_view speaker, std::string_view speech);
 inline constexpr std::string_view kEnemies = "enemies";

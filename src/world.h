@@ -283,6 +283,22 @@ bool free_cursor_active();
 gd::core::CursorMode cursor_mode();
 std::string toggle_cursor_mode();                 // the spoken line ("cursor mode polar"); persisted
 std::string free_cursor_dump();                   // dev
+// The movement key (Alt+W/A/S/D, src/dash.cpp; docs/re_movement_skills.md). A skill id is the Skill's object id.
+// move_type is the game's Skill_MoveType (1 none / an enemy charge, 2 path charge, 3 leap, 4 teleport, 5 disengage: the
+// game moves you AWAY from the aim point); target_type the raw SkillTargetType (4 = a pure point); cooldown the game's
+// own remaining count (0 = ready); needs_enemy = the two charge classes, refused without an enemy id.
+struct MoveSkill { int move_type = 0; int target_type = -1; int cooldown = 0; bool needs_enemy = false; std::string cls; };
+bool move_skill(unsigned skill_id, MoveSkill& out);   // false = not an activated skill
+// A screen direction (right / up, each -1..1) as a unit vector in world xz.
+void screen_dir(int right, int up, float& dx, float& dz);
+// Where a point-aimed movement skill would put the player if fired at `aim` now: the game's own
+// Character::GetMoveToPoint (range clamp, pathfinder, straight-line fallback; the player's own position = it would not
+// move you). False when the destination cannot be read.
+bool move_skill_landing(unsigned skill_id, const Vec3& aim, Vec3& landing);
+// Fire a skill as a hot slot would, at an enemy (target_id) or at a bare world point (target_id 0), whatever the
+// review cursor holds. False = could not be sent; *accepted = the game took the request (false on cooldown, no
+// energy, a refused target).
+bool fire_skill(unsigned skill_id, unsigned target_id, const Vec3& aim, bool* accepted);
 void tick();                                   // per frame while in the world
 bool entity_screen_pos(unsigned id, float& x, float& y);  // client-area pixels via WorldCamera::Project
 std::string project_dump(unsigned id);

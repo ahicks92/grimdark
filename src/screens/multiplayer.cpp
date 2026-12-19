@@ -157,7 +157,7 @@ class MultiplayerMenuScreen : public Screen {
   int layer() const override { return 0; }
   bool captures_raw_input() const override { return edit_.active(); }
   bool allows_typeahead() const override { return !edit_.active(); }
-  bool passes_key(int code, bool, bool, bool) const override { return edit_.passes_key(code); }
+  bool passes_key(int code, bool, bool, bool, bool) const override { return edit_.passes_key(code); }
   std::vector<ScreenAction> actions() override {
     return {{std::string(action_ids::Back), [] { MultiplayerScreen s = exe_ui::multiplayer_screen(); if (s) press(s.member(MultiplayerScreen::kBack)); }}};
   }

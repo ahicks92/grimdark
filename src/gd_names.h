@@ -61,6 +61,15 @@ inline constexpr const char* ControllerPlayer_SetMouseRepeatData = "?SetMouseRep
 // public: void __cdecl GAME::ControllerPlayer::SetCombatAlly(unsigned int) __ptr64
 inline constexpr const char* ControllerPlayer_SetCombatAlly_DLL = "Game.dll";
 inline constexpr const char* ControllerPlayer_SetCombatAlly = "?SetCombatAlly@ControllerPlayer@GAME@@QEAAXI@Z";
+// public: virtual enum GAME::Skill_MoveType __cdecl GAME::Skill::GetMoveType(void)const __ptr64
+inline constexpr const char* Skill_GetMoveType_DLL = "Game.dll";
+inline constexpr const char* Skill_GetMoveType = "?GetMoveType@Skill@GAME@@UEBA?AW4Skill_MoveType@2@XZ";
+// public: class GAME::WorldVec3 __cdecl GAME::Character::GetMoveToPoint(unsigned int,unsigned int,class GAME::WorldVec3 const & __ptr64)const __ptr64
+inline constexpr const char* Character_GetMoveToPoint_DLL = "Game.dll";
+inline constexpr const char* Character_GetMoveToPoint = "?GetMoveToPoint@Character@GAME@@QEBA?AVWorldVec3@2@IIAEBV32@@Z";
+// public: int __cdecl GAME::Skill::GetCooldownRemaining(void)const __ptr64
+inline constexpr const char* Skill_GetCooldownRemaining_DLL = "Game.dll";
+inline constexpr const char* Skill_GetCooldownRemaining = "?GetCooldownRemaining@Skill@GAME@@QEBAHXZ";
 // public: void __cdecl GAME::ControllerAI::MoveTo(class GAME::WorldVec3 const & __ptr64,unsigned int,unsigned int,enum GAME::AnimationSet_Type,float) __ptr64
 inline constexpr const char* ControllerAI_MoveTo_DLL = "Game.dll";
 inline constexpr const char* ControllerAI_MoveTo = "?MoveTo@ControllerAI@GAME@@QEAAXAEBVWorldVec3@2@IIW4AnimationSet_Type@2@M@Z";

@@ -12,6 +12,7 @@
 #include "audio.h"
 #include "audio_mute.h"
 #include "casts.h"
+#include "dash.h"
 #include "projectiles.h"
 #include "telegraph.h"
 #include "combat.h"
@@ -608,6 +609,11 @@ static std::string handle(const std::string& path, const std::map<std::string, s
     if (q.count("off")) world::unlock_target();
     else if (q.count("id")) { if (!world::lock_target((unsigned)strtoul(q.at("id").c_str(), nullptr, 10))) return "entity not found near the player\n"; }
     return std::format("locked={}\n", world::locked_target()) + world::lock_dump() + world::target_dump();
+  }
+  if (path == "/dash") {   // the movement key: no args = the skill it would use; ?dir=w|a|s|d|wd|... = the plan that way; &fire=1 = press it
+    int right = 0, up = 0;
+    if (q.count("dir")) for (char ch : q.at("dir")) { if (ch == 'w') up = 1; else if (ch == 's') up = -1; else if (ch == 'd') right = 1; else if (ch == 'a') right = -1; }
+    return dash::dump(right, up, q.count("fire") != 0);
   }
   if (path == "/freecursor") {  // ?key=w|a|s|d[&n=N] steps the free cursor; ?mode=toggle flips grid/polar; ?off=1 unlocks; no args: report
     if (q.count("off")) world::unlock_target();
