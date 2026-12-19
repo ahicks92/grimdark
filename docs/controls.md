@@ -76,7 +76,7 @@ Ctrl+K is no longer the game's group window: it opens the mod's players overlay 
 ## The mod's in-world keys (first cut, 2026-08-21; wotr's review-cursor layout)
 | Key | Action |
 |---|---|
-| . / Shift+. | Next / previous enemy (nearest first from the player); an enemy reads "name level N rarity" -- the rarity word (champion / hero / boss / quest / super boss) is spoken only when the enemy is one (a common enemy is just "name level N") |
+| . / Shift+. | Next / previous enemy (nearest first from the player); an enemy reads "name level N rarity" -- the rarity word (champion / hero / boss / quest / super boss) is spoken only when the enemy is one (a common enemy is just "name level N") Enemies the game will not let you hit (`Monster::IsTargetable` false: traps, tornadoes, wards; `ScanItem::untargetable`, devlog 2026-12-19) come after every real enemy whatever their distance, in this group, the Alt nearest key and the `,` group |
 | , / Shift+, (Alt+, nearest) | Next / previous of only the highest-rarity enemies nearby (find the boss, or a summoner's adds); same readout and landing as . (an inert camera key otherwise, since the camera is locked) |
 | / (slash) | Inspect what you are targeting: "N percent health" then its status effects, with no name repeat. Silent when nothing / no living enemy is targeted. A screen-reader readout, like H |
 | N / Shift+N | Next / previous person or object: the important non-loot things -- NPCs with a conversation (`Npc::HasConversation`) and what the game's Interact key would use that is not loot (rifts, shrines, doors, levers: `FixedActor` whose `IsOfInterest()` says so) |

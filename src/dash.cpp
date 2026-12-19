@@ -72,6 +72,7 @@ Plan plan(DashDir d) {
   world::screen_dir(d.right, d.up, dx, dz);
   if (p.skill.info.needs_enemy) {
     std::vector<world::ScanItem> foes = world::scan(world::ScanGroup::Enemies, kEnemyRange);
+    std::erase_if(foes, [](const world::ScanItem& f) { return f.untargetable; });   // traps: the game refuses the strike anyway
     std::vector<gd::core::XZ> pts;
     for (const world::ScanItem& f : foes) pts.push_back({f.pos.x, f.pos.z});
     std::vector<int> ranked = gd::core::rank_pack_targets(pts, {me.x, me.z}, {dx, dz}, kCos45, kEnemyRange, kPackRadius);

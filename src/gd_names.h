@@ -70,6 +70,12 @@ inline constexpr const char* Character_GetMoveToPoint = "?GetMoveToPoint@Charact
 // public: int __cdecl GAME::Skill::GetCooldownRemaining(void)const __ptr64
 inline constexpr const char* Skill_GetCooldownRemaining_DLL = "Game.dll";
 inline constexpr const char* Skill_GetCooldownRemaining = "?GetCooldownRemaining@Skill@GAME@@QEBAHXZ";
+// public: void __cdecl GAME::GameEngine::DebugCreateEntity(char const * __ptr64) __ptr64
+inline constexpr const char* GameEngine_DebugCreateEntity_DLL = "Game.dll";
+inline constexpr const char* GameEngine_DebugCreateEntity = "?DebugCreateEntity@GameEngine@GAME@@QEAAXPEBD@Z";
+// public: virtual bool __cdecl GAME::Monster::IsTargetable(void)const __ptr64
+inline constexpr const char* Monster_IsTargetable_DLL = "Game.dll";
+inline constexpr const char* Monster_IsTargetable = "?IsTargetable@Monster@GAME@@UEBA_NXZ";
 // public: void __cdecl GAME::ControllerAI::MoveTo(class GAME::WorldVec3 const & __ptr64,unsigned int,unsigned int,enum GAME::AnimationSet_Type,float) __ptr64
 inline constexpr const char* ControllerAI_MoveTo_DLL = "Game.dll";
 inline constexpr const char* ControllerAI_MoveTo = "?MoveTo@ControllerAI@GAME@@QEAAXAEBVWorldVec3@2@IIW4AnimationSet_Type@2@M@Z";

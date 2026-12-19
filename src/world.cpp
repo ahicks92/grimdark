@@ -243,6 +243,8 @@ struct Api {
   void* (*Character_GetMoveToPoint)(const void*, void*, unsigned, unsigned, const void*) = nullptr;   // (targetId, skillId, WorldVec3 const&)
   int (*Skill_GetCooldownRemaining)(const void*) = nullptr;
   void* (*HotSlotOptionSkill_ctor)(void*, unsigned) = nullptr;
+  void (*DebugCreateEntity)(void*, const char*) = nullptr;   // GameEngine: dev spawn beside the player
+  bool (*Monster_IsTargetable)(const void*) = nullptr;       // false for an `invincible` record (Character +0x1f71) unless +0x1f5a
   void (*HotSlotOption_SetPlayer)(void*, void*) = nullptr;
   void (*ControllerAI_MoveTo)(void*, const void*, unsigned, unsigned, int, float) = nullptr;   // (point, targetId, skillId, AnimationSet_Type, speed)
   float (*GetRunSpeed)(void*, bool) = nullptr;
@@ -385,6 +387,8 @@ void load_api() {
   LOAD(Character_GetMoveToPoint, Character_GetMoveToPoint);
   LOAD(Skill_GetCooldownRemaining, Skill_GetCooldownRemaining);
   LOAD(HotSlotOptionSkill_ctor, HotSlotOptionSkill_ctor);
+  LOAD(DebugCreateEntity, GameEngine_DebugCreateEntity);
+  LOAD(Monster_IsTargetable, Monster_IsTargetable);
   LOAD(HotSlotOption_SetPlayer, HotSlotOption_SetPlayer);
   LOAD(ControllerAI_MoveTo, ControllerAI_MoveTo);
   LOAD(GetRunSpeed, Character_GetRunSpeed);
@@ -2257,6 +2261,38 @@ std::string free_cursor_dump() {
   s += ok ? std::format(" screen={:.0f},{:.0f}\n", x, y) : " (projection failed)\n";
   return s;
 }
+// ---- dev: spawn an entity by record, and a monster's combat flags ----
+namespace {
+bool guarded_spawn(void* engine, const char* record) {
+  __try { g_api.DebugCreateEntity(engine, record); return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+}
+bool guarded_flags(const void* e, unsigned char* inv, unsigned char* force, unsigned char* dbr, unsigned char* hidden, int* targetable) {
+  __try {
+    *inv = *((const unsigned char*)e + 0x1f71); *force = *((const unsigned char*)e + 0x1f5a); *dbr = *((const unsigned char*)e + 0x1f5b);
+    *hidden = *((const unsigned char*)e + 0x24b8);
+    *targetable = g_api.Monster_IsTargetable ? (int)g_api.Monster_IsTargetable(e) : -1;
+    return true;
+  } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+}
+}  // namespace
+std::string dev_spawn(const std::string& record) {
+  load_api();
+  if (!g_game_engine || !g_api.DebugCreateEntity) return "no engine or export\n";
+  return guarded_spawn(g_game_engine, record.c_str()) ? "spawned (see /scan?group=0)\n" : "faulted\n";
+}
+// Character +0x1f71 = the record's `invincible`, +0x24b8 = `hiddenFromCombat` (both traced from the loader at Game.dll
+// 0x57b50 / 0x57c3b, 1.3.1.2); +0x1f5a / +0x1f5b are the other two bytes Monster::IsTargetable / IsTargetableInDbr read.
+// Dev only: the shipped trap list is generated from the database (tools/gen_untargetable.py), not read from these.
+std::string combat_flags_dump(unsigned id) {
+  load_api();
+  void* e = find_entity(id);
+  if (!e) return "not found\n";
+  if (class_name(e) != "Monster") return "not a Monster\n";
+  unsigned char inv = 0, force = 0, dbr = 0, hidden = 0; int t = -1;
+  if (!guarded_flags(e, &inv, &force, &dbr, &hidden, &t)) return "faulted\n";
+  return std::format("id={} invincible={} force_targetable={} targetable_in_dbr={} hidden_from_combat={} Monster::IsTargetable={}\n", id, inv, force, dbr, hidden, t);
+}
+
 // ---- the movement key (Alt+W/A/S/D, src/dash.cpp) ----
 // A movement skill fired in a direction without a hot slot or a cursor. The request is the game's own: a
 // HotSlotOptionSkill built in our memory and activated exactly as PlayerHotSlotCtrl::ActivateHotSlot does
@@ -2830,6 +2866,7 @@ std::vector<ScanItem> scan(ScanGroup group, float radius) {
       continue;
     // Enemies are Monsters the game's faction manager calls foes of the player (guards are Monsters too).
     int lvl = 0, cls_i = -1;
+    bool untargetable = false;
     if (group == ScanGroup::Enemies) {
       void* fm = g_game_engine && g_api.GetFactionManager ? g_api.GetFactionManager(g_game_engine) : nullptr;
       void* p = player();
@@ -2838,6 +2875,8 @@ std::vector<ScanItem> scan(ScanGroup group, float radius) {
       // Corpses stay Monsters (and foes) until the game reaps them: only the living are enemies (2026-08-22).
       if (g_api.Character_IsAlive && !g_api.Character_IsAlive(e)) continue;
       float pct; read_enemy_stats(e, lvl, cls_i, pct);   // level + rarity for the readout (pct unused here)
+      bool t = true;
+      if (g_api.Monster_IsTargetable && g_api.Monster_StaticClassInfo && is_kind_of(r.ci, g_api.Monster_StaticClassInfo()) && call_bool_fn(e, g_api.Monster_IsTargetable, &t)) untargetable = !t;
     }
     std::string label = entity_label(e, r.ci, cls);  // an unlabelled object is read by its class name (cycle_review)
     std::string note;
@@ -2846,9 +2885,10 @@ std::vector<ScanItem> scan(ScanGroup group, float radius) {
       if (!is_of_interest(e, r.ci)) note = std::string(gd::strings::kLocked);
     }
     if (group == ScanGroup::Players && r.id == player_id()) note = std::string(gd::strings::kYou);
-    out.push_back({r.id, cls, label, record, r.pos, d, note, lvl, cls_i});
+    out.push_back({r.id, cls, label, record, r.pos, d, note, lvl, cls_i, untargetable});
   }
-  std::sort(out.begin(), out.end(), [](const ScanItem& a, const ScanItem& b) { return a.dist < b.dist; });
+  // Nearest first; traps and other things the game will not let you hit come after every real enemy.
+  std::sort(out.begin(), out.end(), [](const ScanItem& a, const ScanItem& b) { return a.untargetable != b.untargetable ? b.untargetable : a.dist < b.dist; });
   return out;
 }
 
@@ -2913,11 +2953,11 @@ std::string cycle_review(ScanGroup group, int dir, bool nearest) {
   std::vector<ScanItem> items = scan(group);
   if (group == ScanGroup::Enemies && prefer_los() && g_api.Skill_IsTargetInLOS_Id) {
     if (void* pl = player()) {
-      std::vector<std::pair<float, ScanItem>> keyed;
+      std::vector<std::pair<float, ScanItem>> keyed;   // untargetable things stay last: a penalty past any distance
       for (ScanItem& it : items) {
         bool los = true;
         if (!seh_route_los_id(pl, it.id, los)) los = true;
-        keyed.push_back({it.dist + (los ? 0.0f : kLosPenalty), std::move(it)});
+        keyed.push_back({it.dist + (los ? 0.0f : kLosPenalty) + (it.untargetable ? 1e6f : 0.0f), std::move(it)});
       }
       std::stable_sort(keyed.begin(), keyed.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
       items.clear();
@@ -2930,8 +2970,8 @@ std::string cycle_review(ScanGroup group, int dir, bool nearest) {
 std::string cycle_highest_classification(int dir, bool nearest) {
   std::vector<ScanItem> items = scan(ScanGroup::Enemies);
   int top = -1;
-  for (const ScanItem& it : items) top = std::max(top, it.classification);
-  if (top > 0) std::erase_if(items, [top](const ScanItem& it) { return it.classification != top; });
+  for (const ScanItem& it : items) if (!it.untargetable) top = std::max(top, it.classification);
+  if (top > 0) std::erase_if(items, [top](const ScanItem& it) { return it.classification != top || it.untargetable; });
   return land_on(items, ScanGroup::Enemies, dir, nearest);
 }
 unsigned reviewed_id() { return g_reviewed_id; }

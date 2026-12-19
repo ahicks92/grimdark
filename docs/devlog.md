@@ -1596,3 +1596,28 @@ behind). Older entries here that say CLAUDE.md mean that file.
 - `tools/gd.py key --shift / --ctrl / --alt` had never worked: `q()` sent `alt=True` and the server's `truthy()` takes
   1 / true / on / yes. A `key tab --shift` therefore pressed plain Tab, which is how Enter landed on Start with the
   user's real character selected (loaded, nothing done, exited). Fixed in `q()`.
+
+## 2026-12-19 -- untargetable enemies (traps) sort below every real enemy (verified live)
+- The game's own test is `Monster::IsTargetable` (Game.dll 0x37e660, exported, virtual): false when Character +0x1f71
+  (`invincible`) is set, else vt+0x838, forced true by +0x1f5a. The monster loader (Game.dll 0x57b50..0x58073, strings
+  traced) fills +0x1f5a / +0x1f5b from the record's **`targetable`**, +0x1f71 / +0x1f70 from `invincible`, +0x24b8 from
+  `hiddenFromCombat`. `targetable` is absent on 2482 of 2985 Monster records (the engine default is true: a zombie
+  reads 1), True on 337, **False on 166**: flare traps, floor spikes, launcher / aether traps, Obsidian Anomaly (32),
+  Magma Burst (16), Tentacle Cluster (14), Entropic Void, Sand Tornado, Whirlwind / Wind Devil, the wards and totems,
+  the Shattered Realm pylons, the Flare Mine, and the scripted Manifestation of Korvaak. Every `hiddenFromCombat`
+  record but one is also `targetable = False`; `invincible` alone (10 records: test dummies, hotspots, anomalies) is
+  caught by the same call. Loghorrean's own tentacles are `targetable = True`: ordinary enemies.
+  The three "trap" signals tried first (a `controller_trap*` controller, `passiveproperties_trap`, the `bio_trap` stat
+  sheet) are 58 records and miss most of these; do not use them.
+- `ScanItem::untargetable` (scan(Enemies) asks the game per monster); `scan` sorts those after every targetable enemy,
+  `cycle_review`'s line-of-sight reorder keeps them last, `cycle_highest_classification` ignores them, the movement
+  key's strike / charge pick drops them. Nothing is spoken about it yet and the sonar is unchanged (a trap sound is
+  wanted, user 2026-12-19).
+- Live (dev character, spawned with the new `/spawn?record=`, the game's `GameEngine::DebugCreateEntity`): Sand Tornado,
+  Tentacle Cluster, Flare Trap and Flare Mine all read `Monster::IsTargetable` 0 (`/combatflags?id=`), a Walking Dead
+  and the Training Dummies 1. From a spot with the four traps 9-18 u away and the dummies 15 and 19 u away, `/scan`
+  listed the dummies first and Alt+. landed on a dummy, "1 of 6". Not done: swinging at a trap to watch it fail.
+- Trap: spawning the four traps at the feet of the level 24 dev character killed it within a second. Spawn hostile
+  things from a distance (teleport away first; `DebugCreateEntity` drops them ~5 u from the player).
+- The main menu preselects the last PLAYED character on launch; a selection made in the menu and not started is not
+  kept across a kill. After a dev session the next launch offers the dev character.

@@ -30,6 +30,9 @@ ENTRIES = [
     ("Skill_GetMoveType", "Game", r"GAME::Skill::GetMoveType\(void\)"),
     ("Character_GetMoveToPoint", "Game", r"GAME::Character::GetMoveToPoint\("),
     ("Skill_GetCooldownRemaining", "Game", r"GAME::Skill::GetCooldownRemaining\(void\)"),
+    # dev: the game's own debug spawn (an entity by record beside the player) and its targetable test
+    ("GameEngine_DebugCreateEntity", "Game", r"GAME::GameEngine::DebugCreateEntity\("),
+    ("Monster_IsTargetable", "Game", r"GAME::Monster::IsTargetable\(void\)"),
     ("ControllerAI_MoveTo", "Game", r"GAME::ControllerAI::MoveTo\(class GAME::WorldVec3"),
     ("Character_GetRunSpeed", "Game", r"GAME::Character::GetRunSpeed\("),
     ("ControllerPlayer_SetControllerDirection", "Game", r"GAME::ControllerPlayer::SetControllerDirection\("),

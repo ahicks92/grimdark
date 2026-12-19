@@ -131,7 +131,10 @@ enum class ScanGroup { Enemies, Neutrals, Bystanders, Objects, Exits, Loot, Tran
 // note: an extra spoken list item ("blocked" for an exit whose opening the live mesh refuses), normally empty.
 // level/classification are filled for enemies only (classification -1 = not read: not an enemy, or unknown);
 // classification is the MonsterClassification enum (0 Common, 1 Champion, 2 Hero, 3 Boss, 4 Quest, 5 SuperBoss).
-struct ScanItem { unsigned id; std::string cls, label, record; Vec3 pos; float dist; std::string note; int level = 0; int classification = -1; };
+// untargetable: an enemy the game itself will not let you hit (Monster::IsTargetable false: the record's `targetable =
+// False` or `invincible` -- flare traps, floor spikes, tentacle clusters, sand tornadoes, wards, 166 records). Such
+// enemies are listed AFTER every real one, whatever their distance, so the nearest key never lands on a trap first.
+struct ScanItem { unsigned id; std::string cls, label, record; Vec3 pos; float dist; std::string note; int level = 0; int classification = -1; bool untargetable = false; };
 std::vector<ScanItem> scan(ScanGroup group, float radius = 40.0f);  // nearest first
 // The loot filter applies to the review groups and the sonar exactly as to the game's labels (docs/loot-filter.md):
 // a ground Item the filter hides is not listed and not pinged; an entity the game does not show at all
@@ -283,6 +286,8 @@ bool free_cursor_active();
 gd::core::CursorMode cursor_mode();
 std::string toggle_cursor_mode();                 // the spoken line ("cursor mode polar"); persisted
 std::string free_cursor_dump();                   // dev
+std::string dev_spawn(const std::string& record);   // dev: GameEngine::DebugCreateEntity, an entity by record beside the player
+std::string combat_flags_dump(unsigned id);          // dev: a Monster's invincible / hiddenFromCombat bytes and Monster::IsTargetable
 // The movement key (Alt+W/A/S/D, src/dash.cpp; docs/re_movement_skills.md). A skill id is the Skill's object id.
 // move_type is the game's Skill_MoveType (1 none / an enemy charge, 2 path charge, 3 leap, 4 teleport, 5 disengage: the
 // game moves you AWAY from the aim point); target_type the raw SkillTargetType (4 = a pure point); cooldown the game's

@@ -290,7 +290,7 @@ static std::string handle(const std::string& path, const std::map<std::string, s
     int g = q.count("group") ? parse_int(q.at("group"), 3) : 3;
     float r = q.count("max") ? (float)atof(q.at("max").c_str()) : 40.0f;
     std::string out;
-    for (const world::ScanItem& it : world::scan((world::ScanGroup)g, r)) out += std::format("{:6.1f} at ({:.1f},{:.1f}) hour {} id={} {} '{}' {} {}\n", it.dist, it.pos.x, it.pos.z, world::clock_hour(it.pos), it.id, it.cls, it.label, it.record, it.note);
+    for (const world::ScanItem& it : world::scan((world::ScanGroup)g, r)) out += std::format("{:6.1f} at ({:.1f},{:.1f}) hour {} id={} {} '{}' {} {}\n", it.dist, it.pos.x, it.pos.z, world::clock_hour(it.pos), it.id, it.cls, it.label, it.record, it.untargetable ? "UNTARGETABLE " + it.note : it.note);
     return out.empty() ? "nothing\n" : out;
   }
   if (path == "/keydown" || path == "/keyup") {  // hold a key across frames: /keydown?name=w ... /keyup?name=w
@@ -610,6 +610,8 @@ static std::string handle(const std::string& path, const std::map<std::string, s
     else if (q.count("id")) { if (!world::lock_target((unsigned)strtoul(q.at("id").c_str(), nullptr, 10))) return "entity not found near the player\n"; }
     return std::format("locked={}\n", world::locked_target()) + world::lock_dump() + world::target_dump();
   }
+  if (path == "/spawn") return q.count("record") ? world::dev_spawn(q.at("record")) : std::string("?record=records/creatures/...dbr\n");   // the game's debug spawn, beside the player
+  if (path == "/combatflags") return world::combat_flags_dump((unsigned)parse_int(q.count("id") ? q.at("id") : "0", 0));               // a Monster's invincible / hiddenFromCombat bytes
   if (path == "/dash") {   // the movement key: no args = the skill it would use; ?dir=w|a|s|d|wd|... = the plan that way; &fire=1 = fire it; ?keys=sa = the key presses
     int right = 0, up = 0;
     if (q.count("dir")) for (char ch : q.at("dir")) { if (ch == 'w') up = 1; else if (ch == 's') up = -1; else if (ch == 'd') right = 1; else if (ch == 'a') right = -1; }

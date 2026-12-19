@@ -245,7 +245,7 @@ you probably have to get closer, or the object is behind something.  We can't re
 
 | Key | Description |
 |---|---|
-| . / Shift+. | Next / previous enemy, nearest first ("name level N", plus champion / hero / boss when it is one) |
+| . / Shift+. | Next / previous enemy, nearest first ("name level N", plus champion / hero / boss when it is one). Traps and other things you cannot hit, such as flare traps, tentacle clusters and sand tornadoes, come last, after every real enemy |
 | , / Shift+, | Next / previous among only the highest-rarity enemies nearby (find the boss) |
 | N / Shift+N | Next / previous person or object: NPCs you can talk to; rifts, shrines, doors, levers, every dungeon entrance (a one-way exit you came in through reads "entrance, locked") |
 | B / Shift+B | Next / previous bystander (NPCs without a conversation) or breakable (barrels, crates, jugs, quest destructibles -- hold J to smash) |
