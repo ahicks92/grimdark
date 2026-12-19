@@ -1,5 +1,6 @@
 # Unreleased
 
+- Fix: `slash` now always reads the health of the enemy you last reviewed. Before, it read whatever the game had under the cursor, which could be a different enemy standing in front, and did not follow you to a new enemy while the game was paused.
 - Traps no longer get in the way of the enemy review keys. Things the game will not let you hit (flare traps, floor spikes, tentacle clusters, sand tornadoes, wards and the like) are still in the enemy list, but after every real enemy, however close they are. `alt period` and `alt comma` land on a real enemy first, and a strike or charge rune never picks a trap.
 - New keys `alt w`, `alt a`, `alt s` and `alt d`: use your movement skill in that direction. This is for the Forgotten Gods runes you attach to your medal (teleports, leaps, rushes and the rest), or the Oathkeeper's Vire's Might when you have no rune. It goes as far as the skill allows, with no hotbar slot and no aiming. Press two keys together for a diagonal.
   - "Blocked" means it would not have moved you, so it was not used. "Moved 4" means something cut it short.

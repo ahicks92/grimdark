@@ -1621,3 +1621,13 @@ behind). Older entries here that say CLAUDE.md mean that file.
   things from a distance (teleport away first; `DebugCreateEntity` drops them ~5 u from the player).
 - The main menu preselects the last PLAYED character on launch; a selection made in the menu and not started is not
   kept across a kill. After a dev session the next launch offers the dev character.
+
+## 2026-12-19 -- `/` read the cursor pick, not the reviewed enemy (fixed, cause verified live)
+- Report: `/` sometimes gives another enemy's health, and under Ctrl+P it does not follow a new review target.
+- Cause: `world::inspect_target` took `ControllerPlayer::GetCombatEnemy`, which the exe re-resolves from the cursor's
+  pixel every frame. Measured on the two Training Dummies: locked A -> combat enemy A; paused, locked B -> combat enemy
+  still A; unpaused -> B. From 27 u away (off screen) the combat enemy was 0 with a dummy locked, so `/` was silent.
+  A monster overlapping the locked one on screen would be picked the same way.
+- Fix: the lock's object id first, the combat enemy only when nothing is reviewed. Verified: `/` on a locked,
+  off-screen dummy now says "100 percent health". The paused case was not re-read after the fix (both dummies are at
+  100 percent, so speech cannot tell them apart); the id it reads is the lock's by construction.

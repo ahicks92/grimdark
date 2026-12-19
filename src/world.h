@@ -163,7 +163,7 @@ unsigned reviewed_id();
 bool shrine_restored(unsigned id);
 
 // ---- status effects and the target inspector ----
-// Inspect what the player is currently targeting (ControllerPlayer::GetCombatEnemy): "<pct> percent health,
+// Inspect the reviewed enemy (the lock's id; the game's combat enemy only when nothing is reviewed): "<pct> percent health,
 // <effect>, ..." with NO name (the review cursor already named it). Empty when nothing / not a living foe is
 // targeted (the / key then stays silent). Screen-reader channel (a key readout, like H).
 std::string inspect_target();

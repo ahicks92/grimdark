@@ -3051,8 +3051,14 @@ bool enemy_vitals(unsigned id, float& pct, int& level, int& classification) {
 
 std::string inspect_target() {
   if (!in_world()) return {};
+  // The REVIEWED thing first (the lock's object id), not the game's combat enemy: that one is whatever the exe's
+  // cursor pick found under the virtual cursor's pixel last frame -- another monster standing in front, nothing at
+  // all for a target parked on the window's edge, and the previous target for as long as the game is paused (the
+  // pick does not run) or for the frame after a review key. The combat enemy is only the fallback when nothing is
+  // reviewed (the real mouse hovering something). Reported 2026-12-19: wrong enemy's health; stale under Ctrl+P.
   void* ctrl = controller();
-  unsigned id = ctrl && g_api.GetCombatEnemy ? g_api.GetCombatEnemy(ctrl) : 0;
+  unsigned id = g_locked_id && !is_point_id(g_locked_id) ? g_locked_id : 0;
+  if (!id) id = ctrl && g_api.GetCombatEnemy ? g_api.GetCombatEnemy(ctrl) : 0;
   if (!id) return {};                                  // nothing targeted -> silent
   void* e = gameapi::object_by_id(id);
   if (!e) return {};
