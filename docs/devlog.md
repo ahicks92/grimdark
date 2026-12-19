@@ -1555,7 +1555,7 @@ behind). Older entries here that say CLAUDE.md mean that file.
   1..kSignatureMax, so a too-long signature fails the build (checked by adding one). Every signature is now compared at its
   full literal length; all 22 match the 1.3.1.2 dump (`build/GrimDawn.unpacked.bin`). `exe_reloc.py`'s line pattern is unchanged.
 
-## 2026-12-19 -- the movement key: Alt+W/A/S/D fire the medal rune in a direction (built, NOT run in the game)
+## 2026-12-19 -- the movement key: Alt+W/A/S/D fire the medal rune in a direction (verified live, below)
 - Survey first (database + text, offline): the Forgotten Gods "movement augments" are 54 `ItemEnchantment` runes
   (`records/items/enchants/runes/`), medal-only, one skill each, six classes -- teleport, leap, rush (path charge),
   disengage (point-aimed, runtime target type 4) and strike (`Skill_AttackWeaponBlink`) / charge
@@ -1578,3 +1578,21 @@ behind). Older entries here that say CLAUDE.md mean that file.
   Vire's Might on the dev character covers everything but the rune lookup, the disengage and the charge classes.
 - Unknowns: whether `SkillManager::GetItemSkillList` lists the rune of a medal lying in the bag (the lookup prefers an
   enabled skill); whether a medal takes an ordinary accessory augment beside a rune.
+- **Verified live the same day** (dev character, the six starter runes spawned with `/inv?spawn=` and attached to the
+  worn medal with `/inv?attach=&target=`; attaching a rune over a rune REPLACES it, the old one is gone):
+  - Rift Tear, Leap, Rush, Disengage: `/dash?dir=` previews matched the landing to ~0.15 u in every case; reach =
+    the record's `waveDistance` (13 / 16 / 13-14 / 15), which settles re_movement_skills.md s.3's open question.
+    Disengage pressed up went up 15 (the aim-behind inversion is right). Cooldown reads in ms, negative when ready.
+  - With a Training Dummy locked 21 u south, the rune fired east went east: the lock does not take the request.
+  - Against a wall the game returns your own position (distance 0) far more often than a shortened hop; a 1.95 u hop
+    was seen once and spent the cooldown, so "blocked" was raised from 1.5 to 3 u. "moved 2", "blocked" (no cooldown
+    spent), "not ready", "no enemy that way" all spoken.
+  - Vanish and Charge: `needs_enemy`, picked the dummy in the pressed quarter (2 candidates), ran to it and hit
+    ("Training Dummy" spoken; the hit showed in `/combat`). The pack ranking beyond two dummies is unit-tested only.
+  - The key path: `/key?name=w&alt=1` fired it and the game did not walk; `/dash?keys=wd` (both presses in one frame)
+    gave the (1,1) diagonal. A physical keyboard and Vire's Might (the dev character is Soldier only) are NOT tested.
+  - A rune attached to a medal lying in the bag is NOT in `SkillManager::GetItemSkillList`: only the worn one is found.
+  - `Player::GetCompatibleItems` offered only the WORN medal for a rune although `/inv?attach=` onto the bag medal worked.
+- `tools/gd.py key --shift / --ctrl / --alt` had never worked: `q()` sent `alt=True` and the server's `truthy()` takes
+  1 / true / on / yes. A `key tab --shift` therefore pressed plain Tab, which is how Enter landed on Start with the
+  user's real character selected (loaded, nothing done, exited). Fixed in `q()`.

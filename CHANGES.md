@@ -1,6 +1,6 @@
 # Unreleased
 
-- New keys `alt w`, `alt a`, `alt s` and `alt d`: use your movement skill in that direction. This is for the Forgotten Gods runes you attach to your medal (teleports, leaps, rushes and the rest), or the Oathkeeper's Vire's Might when you have no rune. It goes as far as the skill allows, with no hotbar slot and no aiming. Press two keys together for a diagonal. Not tried in the game yet.
+- New keys `alt w`, `alt a`, `alt s` and `alt d`: use your movement skill in that direction. This is for the Forgotten Gods runes you attach to your medal (teleports, leaps, rushes and the rest), or the Oathkeeper's Vire's Might when you have no rune. It goes as far as the skill allows, with no hotbar slot and no aiming. Press two keys together for a diagonal.
   - "Blocked" means it would not have moved you, so it was not used. "Moved 4" means something cut it short.
   - A strike or charge rune goes for the middle of the enemies in that direction and says which one it picked.
 - The Multiplayer screen now works. Choose Join Multiplayer or Host Multiplayer (`ctrl tab` switches between them), browse the list of games with the arrow keys, hear each game's players, difficulty, expansion, level range, password, hardcore, PvP, loot and ping, and press `enter` on a game to join it. The filters, your Steam friends list, the host settings and the character list are all there too.

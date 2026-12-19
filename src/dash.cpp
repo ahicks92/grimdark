@@ -18,7 +18,8 @@ using world::Vec3;
 // Past every movement skill's reach (the longest leap is 18): the game clamps the aim to the skill's own range along
 // the straight line (Character::GetMoveToPoint), so "as far as it goes" needs no range of ours.
 constexpr float kAimDistance = 20.0f;
-constexpr float kBlockedDistance = 1.5f;   // a landing this close to the feet is "would not move you": not fired
+constexpr float kBlockedDistance = 3.0f;   // a landing this close is not worth the cooldown: "blocked", not fired (the game returns your own
+                                           // position when nothing is reachable; a 2 u hop against a wall was seen live 2026-12-19)
 constexpr float kShortDistance = 8.0f;     // a landing under this is spoken ("moved 4"); the shortest full reach is 13
 constexpr float kEnemyRange = 24.0f;       // how far a strike / charge looks for its pack
 constexpr float kPackRadius = 5.0f;

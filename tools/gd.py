@@ -23,7 +23,9 @@ def get(path, timeout=15):
         sys.exit(f"dev server unreachable ({e}); run `gd.py status`")
 
 def q(**kw):
-    return "?" + urllib.parse.urlencode({k: v for k, v in kw.items() if v is not None and v is not False})
+    # True goes out as 1: the dev server's truthy() takes 1 / true / on / yes, and str(True) is "True" (until
+    # 2026-12-19 every --shift / --ctrl / --alt on `key` was silently dropped).
+    return "?" + urllib.parse.urlencode({k: (1 if v is True else v) for k, v in kw.items() if v is not None and v is not False})
 
 def cmd_launch(a):
     args = ["powershell", "-NoProfile", "-File", os.path.join(ROOT, "tools", "inject.ps1"), "-Launch"]

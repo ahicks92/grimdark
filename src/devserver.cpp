@@ -610,9 +610,13 @@ static std::string handle(const std::string& path, const std::map<std::string, s
     else if (q.count("id")) { if (!world::lock_target((unsigned)strtoul(q.at("id").c_str(), nullptr, 10))) return "entity not found near the player\n"; }
     return std::format("locked={}\n", world::locked_target()) + world::lock_dump() + world::target_dump();
   }
-  if (path == "/dash") {   // the movement key: no args = the skill it would use; ?dir=w|a|s|d|wd|... = the plan that way; &fire=1 = press it
+  if (path == "/dash") {   // the movement key: no args = the skill it would use; ?dir=w|a|s|d|wd|... = the plan that way; &fire=1 = fire it; ?keys=sa = the key presses
     int right = 0, up = 0;
     if (q.count("dir")) for (char ch : q.at("dir")) { if (ch == 'w') up = 1; else if (ch == 's') up = -1; else if (ch == 'd') right = 1; else if (ch == 'a') right = -1; }
+    if (q.count("keys")) {   // ?keys=sa: the presses themselves, in one frame (two CLI calls are further apart than the 50 ms diagonal window)
+      for (char ch : q.at("keys")) dash::key(ch == 'w' ? gd::core::DashKey::Up : ch == 's' ? gd::core::DashKey::Down : ch == 'a' ? gd::core::DashKey::Left : gd::core::DashKey::Right);
+      return "pressed\n";
+    }
     return dash::dump(right, up, q.count("fire") != 0);
   }
   if (path == "/freecursor") {  // ?key=w|a|s|d[&n=N] steps the free cursor; ?mode=toggle flips grid/polar; ?off=1 unlocks; no args: report
