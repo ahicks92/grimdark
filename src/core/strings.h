@@ -88,7 +88,7 @@ gd::core::MessageBuilder& push_distance_bearing(gd::core::MessageBuilder& m, flo
 // "no enemies nearby"
 gd::core::MessageBuilder& push_nothing_nearby(gd::core::MessageBuilder& m, std::string_view group_plural);
 gd::core::MessageBuilder& push_cursor_mode(gd::core::MessageBuilder& m, bool polar);   // "cursor mode polar" / "cursor mode default"
-// The movement key (Alt+W/A/S/D, src/dash.cpp): the medal rune (or the class's own movement skill) fired in a direction.
+// The movement key (Ctrl+W/A/S/D, src/dash.cpp): the medal rune (or the class's own movement skill) fired in a direction.
 inline constexpr std::string_view kNoMovementSkill = "no movement skill";
 inline constexpr std::string_view kMoveBlocked = "blocked";             // the skill would not move you that way: not fired
 inline constexpr std::string_view kMoveNotReady = "not ready";          // on cooldown

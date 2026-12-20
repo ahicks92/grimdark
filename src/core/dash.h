@@ -1,5 +1,5 @@
 #pragma once
-// The movement key's arithmetic (Alt+W/A/S/D, src/dash.cpp; docs/controls.md): which of the eight directions a press
+// The movement key's arithmetic (Ctrl+W/A/S/D, src/dash.cpp; docs/controls.md): which of the eight directions a press
 // means, and which enemy a strike / charge skill goes for. Engine-free.
 #include <cstdint>
 #include <optional>

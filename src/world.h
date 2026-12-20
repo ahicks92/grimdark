@@ -288,7 +288,7 @@ std::string toggle_cursor_mode();                 // the spoken line ("cursor mo
 std::string free_cursor_dump();                   // dev
 std::string dev_spawn(const std::string& record);   // dev: GameEngine::DebugCreateEntity, an entity by record beside the player
 std::string combat_flags_dump(unsigned id);          // dev: a Monster's invincible / hiddenFromCombat bytes and Monster::IsTargetable
-// The movement key (Alt+W/A/S/D, src/dash.cpp; docs/re_movement_skills.md). A skill id is the Skill's object id.
+// The movement key (Ctrl+W/A/S/D, src/dash.cpp; docs/re_movement_skills.md). A skill id is the Skill's object id.
 // move_type is the game's Skill_MoveType (1 none / an enemy charge, 2 path charge, 3 leap, 4 teleport, 5 disengage: the
 // game moves you AWAY from the aim point); target_type the raw SkillTargetType (4 = a pure point); cooldown the game's
 // own remaining count (0 = ready); needs_enemy = the two charge classes, refused without an enemy id.

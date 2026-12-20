@@ -1631,3 +1631,9 @@ behind). Older entries here that say CLAUDE.md mean that file.
 - Fix: the lock's object id first, the combat enemy only when nothing is reviewed. Verified: `/` on a locked,
   off-screen dummy now says "100 percent health". The paused case was not re-read after the fix (both dummies are at
   100 percent, so speech cannot tell them apart); the id it reads is the lock's by construction.
+
+## 2026-12-19 -- the movement key moved from Alt+WASD to Ctrl+WASD
+- User: Alt is "rolled" for the nearest-of-group keys (Alt+. , N B M V C ]) while walking, so a direction pressed with
+  Alt still down fired the rune instead of walking. The Ctrl chords are windows and readouts, used outside combat, so
+  the same overlap on Ctrl does not come up in play. A plain key reading the held direction was offered and declined:
+  the modifier stays. The entries above still say Alt where they describe what was tested; the mechanism is unchanged.

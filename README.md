@@ -274,8 +274,8 @@ movement skill of this kind when it has one (the Oathkeeper's Vire's Might).
 
 | Key | Description |
 |---|---|
-| Alt+W A S D | Use your movement skill in that direction, as far as it will go: the same directions your character walks. Press two keys together for a diagonal. A rune that leaps backward also goes the way you press. Nothing is spoken when it works. "Moved 4" means something cut it short, "blocked" means it would not have moved you, so it was not used and costs nothing, "not ready" means it is still cooling down, "no movement skill" means you have none |
-| Alt+W A S D with a strike or charge rune | These need an enemy, so the key goes for the enemies in that direction, into the middle of a pack rather than its nearest member, and says the name of the one it picked. "No enemy that way" or "no path" when there is nothing to hit |
+| Ctrl+W A S D | Use your movement skill in that direction, as far as it will go: the same directions your character walks. Press two keys together for a diagonal. A rune that leaps backward also goes the way you press. Nothing is spoken when it works. "Moved 4" means something cut it short, "blocked" means it would not have moved you, so it was not used and costs nothing, "not ready" means it is still cooling down, "no movement skill" means you have none |
+| Ctrl+W A S D with a strike or charge rune | These need an enemy, so the key goes for the enemies in that direction, into the middle of a pack rather than its nearest member, and says the name of the one it picked. "No enemy that way" or "no path" when there is nothing to hit |
 
 To land on one particular enemy, put the rune on the hotbar and use it with that enemy reviewed, as with any skill.
 

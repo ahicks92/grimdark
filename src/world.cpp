@@ -2293,7 +2293,7 @@ std::string combat_flags_dump(unsigned id) {
   return std::format("id={} invincible={} force_targetable={} targetable_in_dbr={} hidden_from_combat={} Monster::IsTargetable={}\n", id, inv, force, dbr, hidden, t);
 }
 
-// ---- the movement key (Alt+W/A/S/D, src/dash.cpp) ----
+// ---- the movement key (Ctrl+W/A/S/D, src/dash.cpp) ----
 // A movement skill fired in a direction without a hot slot or a cursor. The request is the game's own: a
 // HotSlotOptionSkill built in our memory and activated exactly as PlayerHotSlotCtrl::ActivateHotSlot does
 // (Activate(false, false, &c, &d, false), Game.dll 0x3ecd00), with the two controller fields the request reads --

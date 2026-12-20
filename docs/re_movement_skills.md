@@ -193,7 +193,7 @@ sites in Game.dll finds none on any movement path.
   it lands, so the announcement can be honest ("teleport 9 units north" vs "would not move you").
 - `world::skill_aim` must learn targetType 4 first, or the hotbar keeps calling these skills passive.
 
-## 9. Built 2026-12-19: the movement key (Alt+W/A/S/D, `src/dash.cpp`; not yet run in the game)
+## 9. Built 2026-12-19: the movement key (Ctrl+W/A/S/D, `src/dash.cpp`; not yet run in the game)
 
 s.8's aim became a direction: a point skill is aimed 20 u out along the pressed screen direction (behind, for move
 type 5), previewed with `GetMoveToPoint` (s.6 item 2) and fired through the original `HotSlotOptionSkill::Activate` on
