@@ -1,6 +1,6 @@
 # Unreleased
 
-- `shift backspace` now also commands the minions that have no place in the pet list: the Necromancer's skeletons, the Reap Spirit wraith, Blade Spirits and the like. With nothing selected, everything you have summoned attacks the locked target. Before, a character with only skeletons out was told "no pets". These minions still do not appear on `]` and `[` or in the pet overlay, and are not announced when they are summoned or die.
+- `shift backspace` now also commands the minions that have no place in the pet list: the Necromancer's skeletons, the Reap Spirit wraith, Blade Spirits and the like. With nothing selected, everything you have summoned attacks the locked target. Before, a character with only skeletons out was told "no pets". They are also on `]` and `[` now, with no stance since they have none. They still do not appear in the pet overlay and are not announced when they are summoned or die.
 
 - Fix: `slash` now always reads the health of the enemy you last reviewed. Before, it read whatever the game had under the cursor, which could be a different enemy standing in front, and did not follow you to a new enemy while the game was paused.
 - Traps no longer get in the way of the enemy review keys. Things the game will not let you hit (flare traps, floor spikes, tentacle clusters, sand tornadoes, wards and the like) are still in the enemy list, but after every real enemy, however close they are. `alt period` and `alt comma` land on a real enemy first, and a strike or charge rune never picks a trap.

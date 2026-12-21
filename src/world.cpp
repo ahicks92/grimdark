@@ -2831,6 +2831,14 @@ std::vector<ScanItem> scan(ScanGroup group, float radius) {
       it.dist = std::sqrt((p.pos.x - me.x) * (p.pos.x - me.x) + (p.pos.z - me.z) * (p.pos.z - me.z));
       out.push_back(it);
     }
+    // The portrait-less minions (skeletons: in the pen, not the pet list): no stance, so no note.
+    for (unsigned id : gameapi::commandable_pet_ids()) {
+      if (std::any_of(out.begin(), out.end(), [id](const ScanItem& o) { return o.id == id; })) continue;
+      ScanItem it; it.id = id; it.cls = "Pet"; it.label = label_of(id);
+      if (!entity_position(id, it.pos)) continue;
+      it.dist = std::sqrt((it.pos.x - me.x) * (it.pos.x - me.x) + (it.pos.z - me.z) * (it.pos.z - me.z));
+      out.push_back(it);
+    }
     std::sort(out.begin(), out.end(), [](const ScanItem& a, const ScanItem& b) { return a.dist < b.dist; });
     return out;
   }

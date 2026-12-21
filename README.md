@@ -251,7 +251,7 @@ you probably have to get closer, or the object is behind something.  We can't re
 | B / Shift+B | Next / previous bystander (NPCs without a conversation) or breakable (barrels, crates, jugs, quest destructibles -- hold J to smash) |
 | M / Shift+M | Next / previous loot: items on the ground, containers |
 | V / Shift+V | Next / previous exit of the current room ("blocked" if the way is shut) |
-| ] / [ | Next / previous of your own pets ("Hellhound, aggressive, 2 away, 1 o'clock, 1 of 2") |
+| ] / [ | Next / previous of your own pets ("Hellhound, aggressive, 2 away, 1 o'clock, 1 of 2"); skeletons and other minions outside the pet list are included, without a stance |
 | C / Shift+C | Next / previous player character: yourself ("claude, you, 1 of 1"), and party members in multiplayer. Reviewing yourself parks the cursor on you, so a skill that drops at the cursor (Inquisitor Seal, a totem, a trap) lands at your own feet |
 | Alt + . , N B M V ] C | The nearest of that group, whatever is reviewed now |
 | ; | Ping the reviewed thing again: one of three sounds -- unreachable, straight line in sight, or path around -- panned, fading with distance. Also replayed automatically when the route kind changes |
