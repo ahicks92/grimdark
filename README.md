@@ -333,7 +333,7 @@ game's banners (level up, quest updated) and its "skill not ready" style popups 
 
 ### Pets
 
-Pets are announced as they come and go ("Hellhound summoned", "Hellhound down") and never count as enemies. The game's
+Pets are announced as they come and go ("Hellhound summoned", "Hellhound down") and never count as enemies. Skeletons and other minions outside the game's pet list are announced only when they die, with how many are left ("Skeletal Warrior down, 2 left"). The game's
 own "Pet Attack" skill (all pets attack the cursor's target, or move to a point) can be put on a quickbar slot from the
 hotbar manager and works against the locked target like any aimed skill.
 

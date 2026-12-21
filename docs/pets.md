@@ -102,4 +102,6 @@ Raise Skeletons (all 50 records), the Reap Spirit wraith, Blade Spirits, Wind De
 `gameapi::commandable_pet_ids()` = the pet list plus the pen's entries whose released/dead flag (+0x0c) is clear; the
 "all pets" form of attack / recall (Shift+Backspace, the overlay's command rows) uses it. `/pets` prints that list
 under "commandable" (verified live: pets 0, commandable 3 Skeletal Warriors). The `]` / `[` review group lists them
-too, without a stance note. Still missing for them: the overlay rows, summoned / down announcements.
+too, without a stance note. `pets_tick` says "<label> down, N left" (one line per name per frame; N = live minions of that name; liveness =
+pen flag clear + `Character::IsAlive`). No "summoned" line for them by choice (the player just cast them, three at a
+time). Still missing: the overlay rows.

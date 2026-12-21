@@ -27,6 +27,7 @@ struct Api {
   double (*GetCurrentLife)(const void*) = nullptr;
   float (*GetLifeLimit)(const void*) = nullptr;
   unsigned (*GetObjectId)(const void*) = nullptr;
+  bool (*IsAlive)(const void*) = nullptr;                              // Character::IsAlive (the Monster body; a pet is one)
   bool loaded = false;
 } g;
 void load_pets() {
@@ -44,6 +45,7 @@ void load_pets() {
   GAPI_LOAD(g, GetCurrentLife, Character_GetCurrentLife);
   GAPI_LOAD(g, GetLifeLimit, Character_GetLifeLimit);
   GAPI_LOAD(g, GetObjectId, Object_GetObjectId);
+  GAPI_LOAD(g, IsAlive, Character_IsAlive);
 }
 unsigned owner_skill(unsigned pet_id) {
   void* p = player();
@@ -94,8 +96,13 @@ std::vector<unsigned> commandable_pet_ids() {
       if (e[0x0c] == 0 && *(const unsigned*)e != 0) found[n++] = *(const unsigned*)e;
     }
   });
-  for (size_t i = 0; i < n; ++i)
-    if (std::find(ids.begin(), ids.end(), found[i]) == ids.end() && object_by_id(found[i])) ids.push_back(found[i]);
+  for (size_t i = 0; i < n; ++i) {
+    if (std::find(ids.begin(), ids.end(), found[i]) != ids.end()) continue;
+    void* o = object_by_id(found[i]);
+    bool alive = o != nullptr;   // a dying minion can stay penned with its flag clear: ask the game
+    if (o && g.IsAlive) guarded("Character::IsAlive", [&] { alive = g.IsAlive(o); });
+    if (alive) ids.push_back(found[i]);
+  }
   return ids;
 }
 std::vector<PetInfo> pets() {

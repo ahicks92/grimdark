@@ -76,6 +76,8 @@ gd::core::MessageBuilder& push_scan_item(gd::core::MessageBuilder& m, std::strin
 // "level 3 Arcanist, hardcore" -- a main-menu character row's value (class empty = no mastery yet).
 // "Hellhound down" / "Hellhound summoned" -- a pet event line (game label verbatim + our word).
 gd::core::MessageBuilder& push_pet_event(gd::core::MessageBuilder& m, std::string_view label, std::string_view event);
+// "Skeletal Warrior down, 2 left" -- a portrait-less minion died; left = the live ones of the same name.
+gd::core::MessageBuilder& push_minion_down(gd::core::MessageBuilder& m, std::string_view label, int left);
 gd::core::MessageBuilder& push_character_summary(gd::core::MessageBuilder& m, unsigned level, std::string_view class_name, bool hardcore);
 // The MonsterClassification rarity word (0 Common -> "", 1 champion, 2 hero, 3 boss, 4 quest, 5 super boss).
 std::string_view classification_word(int classification);
@@ -194,6 +196,7 @@ inline constexpr std::string_view kStanceAggressive = "aggressive";
 inline constexpr std::string_view kStanceDefensive = "defensive";
 inline constexpr std::string_view kPetDown = "down";              // "<pet> down" (Zira) when a pet leaves the list
 inline constexpr std::string_view kPetSummoned = "summoned";      // "<pet> summoned"
+inline constexpr std::string_view kMinionsLeft = "left";          // "<minion> down, 2 left"
 inline constexpr std::string_view kDeselected = "deselected";
 inline constexpr std::string_view kAllPets = "all pets";
 inline constexpr std::string_view kNoPets = "no pets";

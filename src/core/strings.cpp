@@ -49,6 +49,11 @@ MessageBuilder& push_pet_event(MessageBuilder& m, std::string_view label, std::s
   m.fragment(label).fragment(event);
   return m;
 }
+MessageBuilder& push_minion_down(MessageBuilder& m, std::string_view label, int left) {
+  m.fragment(label).fragment(kPetDown);
+  m.list_item().fragment(std::to_string(left)).fragment(kMinionsLeft);
+  return m;
+}
 std::string_view classification_word(int classification) {
   switch (classification) {
     case 1: return "champion";

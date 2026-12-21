@@ -25,6 +25,7 @@ namespace {
 bool g_open = false;
 std::set<unsigned> g_selected;                 // our own selection; one-shot like the game's (cleared by a command)
 std::map<unsigned, std::string> g_known;       // pet id -> label when first seen (a dying pet may lose its label)
+std::map<unsigned, std::string> g_minions;     // the portrait-less ones (skeletons): pen members outside the pet list
 bool g_seeded = false;
 
 std::vector<gameapi::PetInfo> live_pets() { return gameapi::pets(); }
@@ -99,7 +100,30 @@ void pets_tick() {
   if (!g_seeded) {   // first look (entering the world / after a reload): learn silently
     g_seeded = true;
     for (unsigned id : ids) g_known[id] = world::label_of(id);
+    for (unsigned id : gameapi::commandable_pet_ids()) if (!g_known.count(id)) g_minions[id] = world::label_of(id);
     return;
+  }
+  // Minions outside the pet list: learned silently (the player just cast them), one "down" line per name per frame
+  // with what is left -- a recast at the limit replaces several at once and they all share one name.
+  {
+    std::vector<unsigned> all = gameapi::commandable_pet_ids();
+    for (unsigned id : all)
+      if (std::find(ids.begin(), ids.end(), id) == ids.end()) {
+        std::string& label = g_minions[id];
+        if (label.empty()) label = world::label_of(id);
+      }
+    std::set<std::string> gone;
+    for (auto it = g_minions.begin(); it != g_minions.end();) {
+      if (std::find(all.begin(), all.end(), it->first) == all.end() || std::find(ids.begin(), ids.end(), it->first) != ids.end()) {
+        if (std::find(ids.begin(), ids.end(), it->first) == ids.end()) gone.insert(it->second);
+        it = g_minions.erase(it);
+      } else ++it;
+    }
+    for (const std::string& label : gone) {
+      int left = (int)std::count_if(g_minions.begin(), g_minions.end(), [&](const auto& kv) { return kv.second == label; });
+      MessageBuilder m; strings::push_minion_down(m, label.empty() ? std::string(strings::kPets) : label, left);
+      say_info(m.build());
+    }
   }
   for (unsigned id : ids)
     if (!g_known.count(id)) {
@@ -117,7 +141,7 @@ void pets_tick() {
     } else ++it;
   }
 }
-void pets_reset() { g_known.clear(); g_selected.clear(); g_seeded = false; g_open = false; }
+void pets_reset() { g_known.clear(); g_minions.clear(); g_selected.clear(); g_seeded = false; g_open = false; }
 
 class PetOverlayScreen : public Screen {
  public:
