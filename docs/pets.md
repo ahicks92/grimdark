@@ -92,3 +92,13 @@ health readout (no way to heal pets), any pet sound in the sonar.
 
 Open: `RequestMove` to a point (see above); whether the game's selection+click works for a real click on the
 user's keyboard; whether `SkillManager::GetDefaultSkillId(1)` is Pet Attack (unverified, `default_skill_id`).
+
+## Portrait-less minions (2026-12-20, static only; NOT yet verified live)
+
+Raise Skeletons (all 50 records), the Reap Spirit wraith, Blade Spirits, Wind Devils, totems, mines and runes have
+`showStatusWidgetWhenPet = False`: `Monster::JoinMe` never registers them, so they are not in
+`GameEngine::GetLocalPetList`, have no portrait, no F-key selection and no stance (the skeleton records carry only
+`controller`, no aggressive / defensive one). They ARE in the player's pet pen, which is what `Skill_PetAttack` walks.
+`gameapi::commandable_pet_ids()` = the pet list plus the pen's entries whose released/dead flag (+0x0c) is clear; the
+"all pets" form of attack / recall (Shift+Backspace, the overlay's command rows) uses it. `/pets` prints that list
+under "commandable". Still missing for them: review (`]` / `[`), the overlay rows, summoned / down announcements.

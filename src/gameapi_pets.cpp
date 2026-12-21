@@ -7,6 +7,7 @@
 #include "gameapi_internal.h"
 #include "world.h"
 #include "core/strings.h"
+#include <algorithm>
 #include <format>
 
 namespace gd::gameapi {
@@ -68,6 +69,33 @@ std::vector<unsigned> pet_ids() {
   const MemVec* v = nullptr;
   guarded("GetLocalPetList", [&] { v = g.GetLocalPetList(e); });
   if (v) ids = vec_items<unsigned>(v, 64);
+  return ids;
+}
+// Every pet a command reaches: the pen's live entries (what Skill_PetAttack::GetValidTarget walks) plus the portrait
+// list. The pen also holds the pets whose record has showStatusWidgetWhenPet = False (Raise Skeletons, the Reap Spirit
+// wraith, Blade Spirits...), which never enter GetLocalPetList. PetPen = {?, std::list head* +8, size +0x10}; a node is
+// {next, prev, entry}; entry = {u32 petId, u32 skillId, u32 skillRef, u8 released/dead flag +0xc} (docs/re_pets_gamedll.md).
+std::vector<unsigned> commandable_pet_ids() {
+  load_pets();
+  std::vector<unsigned> ids = pet_ids();
+  void* p = player();
+  if (!p || !g.GetPetPen) return ids;
+  constexpr size_t kMax = 64;
+  unsigned found[kMax]; size_t n = 0;
+  guarded("PetPen walk", [&] {
+    const unsigned char* pen = (const unsigned char*)g.GetPetPen(p);
+    if (!pen) return;
+    const void* head = *(const void* const*)(pen + 8);
+    size_t size = *(const size_t*)(pen + 0x10);
+    if (!head || size > 4096) return;
+    const void* node = *(const void* const*)head;
+    for (size_t i = 0; i < size && node && node != head && n < kMax; ++i, node = *(const void* const*)node) {
+      const unsigned char* e = (const unsigned char*)node + 0x10;
+      if (e[0x0c] == 0 && *(const unsigned*)e != 0) found[n++] = *(const unsigned*)e;
+    }
+  });
+  for (size_t i = 0; i < n; ++i)
+    if (std::find(ids.begin(), ids.end(), found[i]) == ids.end() && object_by_id(found[i])) ids.push_back(found[i]);
   return ids;
 }
 std::vector<PetInfo> pets() {
@@ -144,6 +172,9 @@ std::string dump_pets() {
   int i = 0;
   for (const PetInfo& p : ps)
     out += std::format("  {} id={} '{}' life={:.0f}/{:.0f} skill={} '{}' stance={} {} at ({:.1f}, {:.1f}, {:.1f})\n", ++i, p.id, p.label, p.life, p.life_max, p.skill_id, p.skill_name, p.stance, pet_stance_name(p.stance), p.pos.x, p.pos.y, p.pos.z);
+  std::vector<unsigned> all = commandable_pet_ids();
+  out += std::format("commandable (pen + list): {}\n", all.size());
+  for (unsigned id : all) out += std::format("  id={} '{}'\n", id, world::label_of(id));
   return out;
 }
 }  // namespace gd::gameapi

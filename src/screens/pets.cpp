@@ -32,10 +32,12 @@ void prune_selection(const std::vector<gameapi::PetInfo>& ps) {
   std::erase_if(g_selected, [&](unsigned id) { return std::none_of(ps.begin(), ps.end(), [id](const gameapi::PetInfo& p) { return p.id == id; }); });
 }
 void say_info(const std::string& line) { voice::say({voice::Which::Zira, line, 0.0f, 1.0f, voice::Policy::Overlap, voice::kGroupInfo}); }
-// The pets a command applies to: the selection when there is one, else every pet (the game's Pet Attack rule).
+// The pets a command applies to: the selection when there is one, else every pet (the game's Pet Attack rule),
+// which includes the minions with no portrait (skeletons: in the pen, not in the pet list).
 std::vector<unsigned> command_targets(const std::vector<gameapi::PetInfo>& ps) {
+  if (g_selected.empty()) return gameapi::commandable_pet_ids();
   std::vector<unsigned> ids;
-  for (const gameapi::PetInfo& p : ps) if (g_selected.empty() || g_selected.count(p.id)) ids.push_back(p.id);
+  for (const gameapi::PetInfo& p : ps) if (g_selected.count(p.id)) ids.push_back(p.id);
   return ids;
 }
 std::string selection_word(const std::vector<gameapi::PetInfo>& ps) {
@@ -88,7 +90,7 @@ void select_all_pets() {
 }
 void pets_attack_locked() {
   std::vector<gameapi::PetInfo> ps = live_pets();
-  if (ps.empty()) { speech::speak(strings::kNoPets, true); return; }
+  if (ps.empty() && gameapi::commandable_pet_ids().empty()) { speech::speak(strings::kNoPets, true); return; }
   prune_selection(ps);
   do_attack(ps);
 }

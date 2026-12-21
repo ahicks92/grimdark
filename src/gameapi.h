@@ -313,6 +313,7 @@ struct PetInfo {
 };
 std::string_view pet_stance_name(int stance);   // strings.h words
 std::vector<unsigned> pet_ids();                 // GameEngine::GetLocalPetList: HUD portrait order = F2..F6 order
+std::vector<unsigned> commandable_pet_ids();     // pet_ids() + the pen's portrait-less minions (skeletons): what Pet Attack commands
 std::vector<PetInfo> pets();
 bool set_pet_stance(unsigned pet_id, int stance); // per summoning skill: every pet of that skill follows
 bool pet_attack(unsigned pet_id, unsigned target_id);
