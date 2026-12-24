@@ -11,6 +11,7 @@
 #include <unordered_map>
 #include "audio.h"
 #include "cues.h"
+#include "core/pcm_trim.h"
 #include "core/strings.h"
 #include "log.h"
 #include "speech.h"
@@ -22,6 +23,8 @@ constexpr size_t kQueueCap = 32;
 constexpr size_t kCacheEntries = 512;
 constexpr size_t kCacheSamples = 48000 * 60;  // ~60 s of audio, ~11 MB
 constexpr float kPeak = 0.8f;                   // normalized peak of every rendered line (-2 dBFS)
+constexpr float kSilence = 0.001f;               // of the peak (-60 dB): quieter than this at either end is trimmed
+constexpr int kTrimPadMs = 5;                   // kept on each side of the speech
 
 std::mutex g_qmu;
 std::condition_variable g_cv;
@@ -69,7 +72,11 @@ audio::Pcm render(const Say& s) {
   // OneCore's output level varies by word; normalize every line to the same peak so the trim means one thing.
   float peak = 0.0f;
   for (float v : pcm) peak = std::max(peak, std::fabs(v));
-  if (peak > 1e-4f) { float k = kPeak / peak; for (float& v : pcm) v *= k; }
+  if (peak > 1e-4f) {
+    float k = kPeak / peak;
+    for (float& v : pcm) v *= k;
+    core::trim_silence(pcm, kPeak * kSilence, (size_t)audio::sample_rate() * kTrimPadMs / 1000);
+  }
   auto shared = std::make_shared<const std::vector<float>>(std::move(pcm));
   g_cache_samples += shared->size();
   g_cache[key] = {shared, ++g_tick};

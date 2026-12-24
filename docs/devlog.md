@@ -1637,3 +1637,10 @@ behind). Older entries here that say CLAUDE.md mean that file.
   Alt still down fired the rune instead of walking. The Ctrl chords are windows and readouts, used outside combat, so
   the same overlap on Ctrl does not come up in play. A plain key reading the held direction was offered and declined:
   the modifier stays. The entries above still say Alt where they describe what was tested; the mechanism is unchanged.
+
+## 2026-12-24 -- the positional voices trim OneCore's silence
+- Measured offline (Mark and Zira, 10 short lines each, edges at -60 dB of the peak): 91-101 ms of silence before the
+  speech and 700-742 ms after it, on every line. "miss" was 1260 ms for ~455 ms of speech.
+- The tail also held a slot of the per-voice concurrency cap (4 Mark / 2 Zira), so lines were dropped (`dropped_cap`)
+  against silence. More lines get through now; if fights sound too busy, the cap (`/voice?max=`) is the knob.
+- `voice.cpp render()` trims after the peak normalization (`core/pcm_trim.h`, -60 dB, 5 ms kept each side), before the cache.
