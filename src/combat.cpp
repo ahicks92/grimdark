@@ -2,11 +2,14 @@
 #include <windows.h>
 #include <algorithm>
 #include <atomic>
+#include <cctype>
 #include <cmath>
 #include <cstring>
 #include <deque>
 #include <format>
 #include <mutex>
+#include <string>
+#include <unordered_map>
 #include <vector>
 #include "app.h"
 #include "core/combat_coalesce.h"
@@ -69,6 +72,8 @@ struct RawDebuff {
 std::vector<gd::hooks::Hook> g_hooks;
 std::deque<RawEvent> g_pending;          // game thread only
 std::deque<RawDebuff> g_pending_debuff;  // game thread only
+std::unordered_map<std::string, double> g_debuff_last;   // game thread only: record -> its last application to the player
+constexpr double kDebuffRefresh = 2.0;                   // applied again within this many seconds = a refresh, not said
 std::atomic<uint64_t> g_seen{0}, g_parsed{0}, g_spoken{0}, g_bad{0};
 std::atomic<uint64_t> g_debuffs{0};
 std::atomic<uint64_t> g_exp_pending{0}, g_exp_total{0};   // XP (polled delta) attributed to kills, this burst / lifetime
@@ -162,7 +167,7 @@ std::string hit_line(const gd::core::CombatCoalescer::Out& o) {
 
 // Character::DebufTarget(Character& victim, bool notify, SkillBuffTransfer const&, ...): this = caster, arg1 =
 // victim, arg3 = the transfer whose +0x48 is the buff's skill id (RE 2026-08-25). We record ids only and resolve
-// names/positions in tick(); a debuff a monster applies to the player is spoken in Zira panned to the caster,
+// names/positions in tick(); a debuff a monster applies to the player is spoken in Zira,
 // and one the player applies to an enemy rides that enemy's damage number ("12 frozen") via the coalescer.
 bool read_debuff(void* self, void* victim, const void* transfer, RawDebuff& out) {
   __try {
@@ -240,7 +245,7 @@ static void positioned(const world::Vec3& p, float& pan, float& gain) {
 }
 
 void tick() {
-  if (!world::in_world()) { g_health.reset(); g_pending.clear(); g_pending_debuff.clear(); g_coalescer.clear(); g_exp_pending = 0; g_kill_count = 0; g_last_xp = -1; return; }
+  if (!world::in_world()) { g_health.reset(); g_pending.clear(); g_pending_debuff.clear(); g_debuff_last.clear(); g_coalescer.clear(); g_exp_pending = 0; g_kill_count = 0; g_last_xp = -1; return; }
   double now = app::now();
   std::vector<voice::Say> pickups;   // said in Zira (the player's voice), after the Mark lines
   while (!g_pending.empty()) {
@@ -266,7 +271,7 @@ void tick() {
     if (!combat_style) continue;
     g_coalescer.push({ct.is_number, ct.amount, ct.crit, ct.word, {}, p.x, p.z, pan, gain, r.t});
   }
-  // Debuffs caught this tick: only those applied TO the player are announced (Zira, panned to the caster).
+  // Debuffs caught this tick: only those applied TO the player are announced (Zira, centred).
   // Announcing the debuffs the PLAYER applies to enemies is intentionally dropped for now -- naming them by the
   // full skill ("Olexra's Flash Freeze") per hit is unusably verbose in a fight, and a terse effect lexicon
   // ("frozen", "stunned", ...) is a proper research project (cross-referencing the DB's CC parameters / the
@@ -278,12 +283,19 @@ void tick() {
     if (!pid || d.victim != pid) continue;   // only debuffs on the player (enemy-debuff announcement deferred)
     // The entry carries no skill id (+0x48 is the caster); name it from the record on the player's SkillManager
     // (where the buff is registered). See docs/combat-feedback.md (RE 2026-08-25).
-    std::string name = world::buff_name(d.victim, d.record);
+    std::string record = d.record;
+    for (char& c : record) c = c == '\\' ? '/' : (char)std::tolower((unsigned char)c);
+    // An aura re-applies its 1 s debuff for as long as the player stands in it: say it when it starts, not per refresh.
+    auto [seen, fresh] = g_debuff_last.try_emplace(record, d.t);
+    bool refresh = !fresh && d.t - seen->second < kDebuffRefresh;
+    seen->second = d.t;
+    if (refresh) continue;
+    std::string name(strings::debuff_name(record));   // ours for the records the game leaves unnamed
+    if (name.empty()) name = world::buff_name(d.victim, d.record);
     note(std::format("debuff on-me '{}' rec='{}' caster={}", name, d.record, d.caster));
     if (name.empty()) continue;
-    world::Vec3 p{}; float pan = 0.0f, gain = 1.0f;
-    if (world::entity_position(d.caster, p)) positioned(p, pan, gain);   // panned to whoever cast it
-    zira.push_back({voice::Which::Zira, name, pan, gain, voice::Policy::Overlap, voice::kGroupDebuff});
+    // Centred at full level: that it applied matters, not who cast it (user, 2026-12-24).
+    zira.push_back({voice::Which::Zira, name, 0.0f, 1.0f, voice::Policy::Overlap, voice::kGroupDebuff});
   }
   // Emit, staggering co-timed lines by a little leading silence so identical text does not phase-lock into one.
   int emit = 0;

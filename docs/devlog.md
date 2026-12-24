@@ -1652,3 +1652,7 @@ behind). Older entries here that say CLAUDE.md mean that file.
 - Fix: `kGroupDebuff`, `kGroupHit`, `kGroupGain`. The cap (2 for Zira) counts per group, so loot no longer blocks a debuff.
 - Naming, offline: 134 of the 147 monster `SkillBuff_Debuf*` records have a `skillDisplayName`; the other 13 stay silent
   (e.g. `spidergiant_web_buff`, `trollhalf_hookednet_buff`, `riggscollector_chillingsurge_buff`, `reddan_curse1_buff`).
+- Follow-up the same day: debuffs are centred at full level (that it applied matters, not who cast it, user). The unnamed
+  records got our names (`strings::debuff_name`): 17, since the scan above missed 4 under `skills/anomaly` and
+  `endlessdungeon`. 10 of them are toggled radius auras (a debuff of about 1 s, or no duration given), so a record re-applied within 2 s is a
+  refresh and is not said. Not run in the game yet.

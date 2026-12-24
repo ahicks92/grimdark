@@ -597,4 +597,6 @@ gd::core::MessageBuilder& push_player_row(gd::core::MessageBuilder& m, std::stri
 
 inline constexpr std::string_view kUnsupportedGameVersion = "this game version is not supported by Grimdark; menus will not be read";
 
+// Our name for a debuff whose record has no skillDisplayName, by lowercase record path; empty when the game names it.
+std::string_view debuff_name(std::string_view record);
 }  // namespace gd::strings

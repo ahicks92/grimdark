@@ -1,3 +1,4 @@
+#include <ostream>
 #include <doctest/doctest.h>
 #include "core/strings.h"
 
@@ -22,4 +23,9 @@ TEST_CASE("push_player_row: name, level and class, party, distance") {
   using gd::core::MessageBuilder;
   { MessageBuilder m; gd::strings::push_player_row(m, "Bob", 12, "Soldier", true, false, 8); CHECK(m.build() == "Bob, level 12 Soldier, in your party, 8 away"); }
   { MessageBuilder m; gd::strings::push_player_row(m, "Ann", 3, "", false, true, -1); CHECK(m.build() == "Ann, level 3, party leader"); }
+}
+
+TEST_CASE("a debuff the game leaves unnamed gets our name, any other record none") {
+  CHECK(gd::strings::debuff_name("records/skills/nonplayerskills/attackprojectile/spidergiant_web_buff.dbr") == "webbed");
+  CHECK(gd::strings::debuff_name("records/skills/playerclass05/chillingsurge_buff.dbr").empty());
 }

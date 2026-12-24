@@ -223,4 +223,29 @@ MessageBuilder& push_player_row(MessageBuilder& m, std::string_view name, unsign
   if (distance >= 0) m.list_item().fragment(std::format("{} away", distance));
   return m;
 }
+
+std::string_view debuff_name(std::string_view record) {
+  // Every SkillBuff_Debuf* record without a skillDisplayName that a monster can apply (offline scan, 2026-12-24).
+  static constexpr struct { std::string_view record, name; } kNames[] = {
+      {"records/skills/nonplayerskills/attackprojectile/spidergiant_web_buff.dbr", "webbed"},
+      {"records/skills/nonplayerskillsgdx2/factionskills/bysmiel_web_buff.dbr", "webbed"},
+      {"records/skills/nonplayerskills/attackprojectile/trollhalf_hookednet_buff.dbr", "netted"},
+      {"records/skills/nonplayerskillsgdx2/bossskills/roguelike/riggscollector_chillingsurge_buff.dbr", "frozen"},
+      {"records/skills/nonplayerskills/bossskills/kilrian_blindness_buff.dbr", "blinded"},
+      {"records/skills/nonplayerskills/questskills/reddan_curse1_buff.dbr", "slowing curse"},
+      {"records/skills/nonplayerskills/factionskills/necro_curseofvitality_buff.dbr", "vitality curse"},
+      {"records/skills/nonplayerskills/buffoffensive/wraithwind_buff.dbr", "aether storm"},
+      {"records/skills/nonplayerskillsgdx1/bossskills/final/aetheranomaly_wraithwind_buff.dbr", "aether storm"},
+      {"records/skills/anomaly/wraithwind_buff.dbr", "draining wind"},
+      {"records/skills/anomaly/hotspot_buff.dbr", "aether rift"},
+      {"records/skills/anomaly/hotspotsmall_buff.dbr", "aether rift"},
+      {"records/skills/nonplayerskills/buffoffensive/whirlwind_whirlwind_buff.dbr", "whirlwind"},
+      {"records/skills/nonplayerskills/buffattackradius/vortexpoison_attackaura_buff.dbr", "poison whirlwind"},
+      {"records/skills/nonplayerskillsgdx1/bossskills/ancientgrove/slathsarr_gascloud_aura_buff.dbr", "gas cloud"},
+      {"records/skills/nonplayerskillsgdx1/buffoffensive/ugdenbog_gascloud_buff.dbr", "gas cloud"},
+      {"records/endlessdungeon/skills/special/maggotboss_gascloud_aura_buff.dbr", "gas cloud"},
+  };
+  for (const auto& n : kNames) if (n.record == record) return n.name;
+  return {};
+}
 }  // namespace gd::strings
