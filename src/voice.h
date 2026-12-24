@@ -11,7 +11,12 @@ namespace gd::voice {
 enum class Which { Mark, Zira };
 enum class Policy { Overlap, Replace };  // Replace: cut the still-playing line of the same group
 constexpr int kGroupEnemy = 1, kGroupSelf = 2, kGroupInfo = 3;   // Info: place announcements (rooms)
-constexpr int kGroupSelfEffect = 4;   // status effects the player receives (Zira, panned to the source); kept off kGroupSelf so a health step's Replace does not cut them
+// Replace cuts every line of its group and the concurrency cap counts per group, so lines that must not cut or
+// crowd out each other need separate groups. A debuff nearly always arrives with a hit: while they shared one
+// group, "hit" cut every debuff name within milliseconds (2026-12-24).
+constexpr int kGroupDebuff = 4;   // debuffs put on the player (Zira, panned to the caster)
+constexpr int kGroupHit = 5;      // "hit": an attack reached the player (Replace)
+constexpr int kGroupGain = 6;     // pickups, kills and experience
 
 struct Say {
   Which voice = Which::Mark;

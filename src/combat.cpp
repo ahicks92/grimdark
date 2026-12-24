@@ -262,7 +262,7 @@ void tick() {
     if (placed) { positioned(p, pan, gain); g_last_hit_pos = p; }   // remember where the last hit landed (to pan the kill line)
     note(std::format("{} '{}' class={:#x} style={} id={} pos=({:.1f},{:.1f}) pan={:+.2f} gain={:.2f}{}", ct.is_number ? (ct.crit ? "crit" : "hit") : "word",
                      drawn, r.text_class, r.style, r.id, p.x, p.z, pan, gain, combat_style ? "" : pickup_style ? " (pickup: Zira)" : " (not combat: silent)"));
-    if (pickup_style && !drawn.empty()) pickups.push_back({voice::Which::Zira, drawn, 0.0f, 1.0f, voice::Policy::Overlap, voice::kGroupSelfEffect});
+    if (pickup_style && !drawn.empty()) pickups.push_back({voice::Which::Zira, drawn, 0.0f, 1.0f, voice::Policy::Overlap, voice::kGroupGain});
     if (!combat_style) continue;
     g_coalescer.push({ct.is_number, ct.amount, ct.crit, ct.word, {}, p.x, p.z, pan, gain, r.t});
   }
@@ -283,7 +283,7 @@ void tick() {
     if (name.empty()) continue;
     world::Vec3 p{}; float pan = 0.0f, gain = 1.0f;
     if (world::entity_position(d.caster, p)) positioned(p, pan, gain);   // panned to whoever cast it
-    zira.push_back({voice::Which::Zira, name, pan, gain, voice::Policy::Overlap, voice::kGroupSelfEffect});
+    zira.push_back({voice::Which::Zira, name, pan, gain, voice::Policy::Overlap, voice::kGroupDebuff});
   }
   // Emit, staggering co-timed lines by a little leading silence so identical text does not phase-lock into one.
   int emit = 0;
@@ -305,7 +305,7 @@ void tick() {
   }
   {
     int t = g_hit_true.exchange(0), f = g_hit_false.exchange(0);
-    if (g_say_hit && t > 0) voice::say({voice::Which::Zira, std::string(strings::kHit), 0.0f, 1.0f, voice::Policy::Replace, voice::kGroupSelfEffect, 0.0f});
+    if (g_say_hit && t > 0) voice::say({voice::Which::Zira, std::string(strings::kHit), 0.0f, 1.0f, voice::Policy::Replace, voice::kGroupHit, 0.0f});
     (void)f;
     }
   }
@@ -327,7 +327,7 @@ void tick() {
     world::ear_frame(g_last_hit_pos, pan, gain);   // direction only; kills read at full level
     MessageBuilder m;
     strings::push_kills(m, kills, xp);
-    if (g_outgoing > 0) voice::say({voice::Which::Zira, m.build(), pan, 1.0f, voice::Policy::Overlap, voice::kGroupSelfEffect, stagger()});
+    if (g_outgoing > 0) voice::say({voice::Which::Zira, m.build(), pan, 1.0f, voice::Policy::Overlap, voice::kGroupGain, stagger()});
   }
 }
 

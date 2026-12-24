@@ -1644,3 +1644,11 @@ behind). Older entries here that say CLAUDE.md mean that file.
 - The tail also held a slot of the per-voice concurrency cap (4 Mark / 2 Zira), so lines were dropped (`dropped_cap`)
   against silence. More lines get through now; if fights sound too busy, the cap (`/voice?max=`) is the knob.
 - `voice.cpp render()` trims after the peak normalization (`core/pcm_trim.h`, -60 dB, 5 ms kept each side), before the cache.
+
+## 2026-12-24 -- debuffs on the player were never audible ("hit" cut them)
+- Debuffs, "hit", pickups and kills / XP shared `kGroupSelfEffect`, and "hit" is a Replace line, which fades out its whole
+  group. In the 2026-12-23 play log all 30 debuff lines (Curse of Frailty 19, Bone Trap 8, Torment 3) had a "hit" 0-64 ms
+  later, inside OneCore's ~100 ms of leading silence. 152 of 691 kill / XP lines had a "hit" within 600 ms too.
+- Fix: `kGroupDebuff`, `kGroupHit`, `kGroupGain`. The cap (2 for Zira) counts per group, so loot no longer blocks a debuff.
+- Naming, offline: 134 of the 147 monster `SkillBuff_Debuf*` records have a `skillDisplayName`; the other 13 stay silent
+  (e.g. `spidergiant_web_buff`, `trollhalf_hookednet_buff`, `riggscollector_chillingsurge_buff`, `reddan_curse1_buff`).

@@ -22,6 +22,7 @@
 - Fix: when you join a game that needs a password, "A password is required to join this game" is read as soon as the prompt appears. Before, you heard nothing until you pressed an arrow key.
 - Fix: joining a multiplayer game no longer reads the Multiplayer screen and the control you were on just before "loading".
 - Fix: "That shrine is being used by another player" is now read, and so are the game's other messages of that kind: an NPC busy talking with another player, a chest or altar someone else is using, a shrine the host has already restored or that is locked, the experience you get back from your gravestone, messages from the server, and being removed from a party.
+- Fix: the names of debuffs put on you (for example "Curse of Frailty") can now be heard. The "hit" announcement came a few milliseconds later and cut them off every time. "hit" also no longer cuts off pickups, kills and experience.
 - Fix: the combat and place voices (Mark and Zira) start about a tenth of a second sooner. The silence before and after each line is now cut. The silence after a line also counted as the voice still talking, so in a busy fight fewer lines are now skipped.
 
 # 0.7.0 (2026-11-19)

@@ -141,8 +141,8 @@ the current pass lists all named effects). Dev: `/findskill?id=&record=`, `/effe
 **Real-time debuffs** (src/combat.cpp): hook `Character::DebufTarget(Character& victim, bool, SkillBuffTransfer const&, ...)`
 -- `this` = caster, arg1 = victim, arg3+0x00 = the record path. The hook records the caster/victim ids + the record
 (POD, SEH); tick() resolves the name (`world::buff_name(victim, record)`) and position on the game thread. Only
-debuffs applied **to the player** are announced -- Zira, panned to the caster (group `kGroupSelfEffect`, off
-`kGroupSelf` so a health step's Replace does not cut it). **Announcing the debuffs the player applies to enemies
+debuffs applied **to the player** are announced -- Zira, panned to the caster (group `kGroupDebuff`, its
+own: a Replace line in the same group, such as "hit", would cut it). **Announcing the debuffs the player applies to enemies
 is deferred** (2026-08-25): naming each by its full skill ("Olexra's Flash Freeze") per hit is unusably verbose in
 a fight, and a terse effect lexicon ("frozen", "stunned", ...) needs a proper pass over the DB's CC parameters
 (the effect is in the record's `*Duration`/CC params, not a single field or the class) -- a research project. The
