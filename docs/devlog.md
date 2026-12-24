@@ -1656,3 +1656,5 @@ behind). Older entries here that say CLAUDE.md mean that file.
   records got our names (`strings::debuff_name`): 17, since the scan above missed 4 under `skills/anomaly` and
   `endlessdungeon`. 10 of them are toggled radius auras (a debuff of about 1 s, or no duration given), so a record re-applied within 2 s is a
   refresh and is not said. Not run in the game yet.
+- "hit" is skipped within 100 ms after a voiced debuff name (user): both are centred Zira. In the same log the attack's own
+  "hit" came 0-64 ms after the name in all 30 cases, never just before it.

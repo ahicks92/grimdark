@@ -74,6 +74,8 @@ std::deque<RawEvent> g_pending;          // game thread only
 std::deque<RawDebuff> g_pending_debuff;  // game thread only
 std::unordered_map<std::string, double> g_debuff_last;   // game thread only: record -> its last application to the player
 constexpr double kDebuffRefresh = 2.0;                   // applied again within this many seconds = a refresh, not said
+double g_debuff_said = -1e9;                             // game thread only: when a debuff name was last voiced
+constexpr double kDebuffHitWindow = 0.1;                 // "hit" this soon after a debuff name is the same attack (0-64 ms measured): the name stands for it
 std::atomic<uint64_t> g_seen{0}, g_parsed{0}, g_spoken{0}, g_bad{0};
 std::atomic<uint64_t> g_debuffs{0};
 std::atomic<uint64_t> g_exp_pending{0}, g_exp_total{0};   // XP (polled delta) attributed to kills, this burst / lifetime
@@ -305,6 +307,7 @@ void tick() {
     if (g_outgoing == 2) voice::say({voice::Which::Mark, hit_line(o), o.pan, o.gain, voice::Policy::Overlap, voice::kGroupEnemy, stagger()});
     else if (g_outgoing == 1) { std::string b = brief_line(o); if (!b.empty()) voice::say({voice::Which::Mark, b, o.pan, o.gain, voice::Policy::Overlap, voice::kGroupEnemy, stagger()}); }
   }
+  if (g_incoming && !zira.empty()) g_debuff_said = now;
   if (g_incoming) for (voice::Say& s : zira) { s.predelay_ms = stagger(); voice::say(std::move(s)); }
   for (voice::Say& s : pickups) { s.predelay_ms = stagger(); voice::say(std::move(s)); }   // not gated by the incoming switch
   float mx = world::life_max();
@@ -317,7 +320,7 @@ void tick() {
   }
   {
     int t = g_hit_true.exchange(0), f = g_hit_false.exchange(0);
-    if (g_say_hit && t > 0) voice::say({voice::Which::Zira, std::string(strings::kHit), 0.0f, 1.0f, voice::Policy::Replace, voice::kGroupHit, 0.0f});
+    if (g_say_hit && t > 0 && now - g_debuff_said >= kDebuffHitWindow) voice::say({voice::Which::Zira, std::string(strings::kHit), 0.0f, 1.0f, voice::Policy::Replace, voice::kGroupHit, 0.0f});
     (void)f;
     }
   }
